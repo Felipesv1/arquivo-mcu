@@ -19,8 +19,6 @@ export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
 
-  const isHome = pathname === "/";
-
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
     onScroll();
@@ -39,15 +37,15 @@ export function Navbar() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
-  const solidHeader = !isHome || scrolled || mobileOpen;
+  const solidHeader = scrolled || mobileOpen;
 
   return (
     <>
       <header
-        className={`${isHome ? "fixed" : "sticky"} inset-x-0 top-0 z-50 transition-all duration-500 ${
+        className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
           solidHeader
-            ? "border-b border-white/10 bg-[#070709]/75 backdrop-blur-xl"
-            : "border-b border-transparent bg-gradient-to-b from-black/70 to-transparent"
+            ? "border-b border-white/10 bg-[#070709]/80 backdrop-blur-xl"
+            : "border-b border-transparent bg-gradient-to-b from-black/80 via-black/40 to-transparent"
         }`}
       >
         <div className="mx-auto flex max-w-[1320px] items-center justify-between gap-4 px-5 py-4 sm:px-8">

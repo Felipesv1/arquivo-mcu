@@ -81,7 +81,7 @@ export function TimelineInteractive({ works }: TimelineInteractiveProps) {
   return (
     <div className="space-y-8">
       {/* Painel de Controles + Progresso de Maratona */}
-      <div className="rounded-3xl border border-white/15 bg-[#0D1017] p-5 sm:p-6">
+      <div className="cine-panel">
         <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
           {/* Alternador Cronológica vs Lançamento */}
           <div className="inline-flex rounded-full border border-white/15 bg-black/50 p-1">
@@ -209,7 +209,7 @@ export function TimelineInteractive({ works }: TimelineInteractiveProps) {
             <li key={work.slug} className="relative pl-14 sm:pl-20">
               {/* Marcador na Linha do Tempo */}
               <div
-                className="absolute left-0 top-5 flex h-10 w-10 items-center justify-center rounded-full border-2 bg-[#06070A] font-cinema text-lg text-white shadow-lg sm:left-3"
+                className="absolute left-0 top-5 flex h-10 w-10 items-center justify-center rounded-full border-2 bg-[#070709] font-cinema text-lg text-[#F4F0E8] shadow-lg sm:left-3"
                 style={{ borderColor: work.accentColor }}
               >
                 {String(numberDisplay).padStart(2, "0")}
@@ -225,10 +225,8 @@ export function TimelineInteractive({ works }: TimelineInteractiveProps) {
                 }
               >
                 <article
-                  className={`rounded-2xl border p-5 transition ${
-                    watched
-                      ? "border-emerald-500/35 bg-emerald-950/15"
-                      : "border-white/10 bg-[#0D1017] hover:border-white/25"
+                  className={`cine-panel !p-5 sm:!p-6 transition ${
+                    watched ? "!border-emerald-400/40 !bg-emerald-950/20" : "hover:!border-[#D9B26F]/45"
                   }`}
                 >
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">

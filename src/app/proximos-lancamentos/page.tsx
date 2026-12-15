@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CalendarClock, Radio, Youtube } from "lucide-react";
+import { ArrowRight, Youtube } from "lucide-react";
 import { CountdownBanner } from "@/components/CountdownBanner";
 import { WorkPosterCard } from "@/components/WorkPosterCard";
+import { CinematicReveal } from "@/components/CinematicReveal";
+import { ParallaxEngine } from "@/components/ParallaxEngine";
+import { SagaScrollRail, type ScrollChapter } from "@/components/SagaScrollRail";
 import { JsonLd } from "@/components/JsonLd";
 import { getNextMajorPremiere, getUpcomingWorks, SITE_META } from "@/data/mcu-index";
 import { getLiveMcuCatalog, getOfficialMarvelVideos } from "@/lib/mcu-live";
@@ -12,9 +15,15 @@ export const revalidate = 3600;
 export const metadata: Metadata = {
   title: "Próximos Filmes e Séries da Marvel (Calendário MCU 2026, 2027 e Fase 7)",
   description:
-    "Radar sempre atualizado com os próximos capítulos do MCU: contagem regressiva ao vivo para Vingadores: Doomsday e Guerras Secretas, calendário da Fase 6 e Fase 7 e vídeos ao vivo do canal oficial @marvel.",
+    "Calendário completo dos próximos capítulos do MCU: contagem regressiva para Vingadores: Doomsday e Guerras Secretas, Fase 6, Fase 7 com X-Men e trailers oficiais do canal @marvel.",
   alternates: { canonical: "/proximos-lancamentos" },
 };
+
+const UPCOMING_CHAPTERS: ScrollChapter[] = [
+  { id: "topo-proximos", label: "Estreia", accent: "#E62429" },
+  { id: "calendario-fase6", label: "Fase 6 & 7", accent: "#38BDF8" },
+  { id: "videos-marvel", label: "Trailers", accent: "#D9B26F" },
+];
 
 export default async function UpcomingPage() {
   const [{ works, lastUpdated }, officialVideosData] = await Promise.all([
@@ -54,7 +63,7 @@ export default async function UpcomingPage() {
     {
       "@context": "https://schema.org",
       "@type": "NewsArticle",
-      headline: "Próximos Filmes e Séries da Marvel: Calendário Atualizado da Fase 6 e Fase 7",
+      headline: "Próximos Filmes e Séries da Marvel: Calendário da Fase 6 e Fase 7",
       datePublished: "2026-01-01",
       dateModified: lastUpdated.slice(0, 10),
       author: { "@type": "Organization", name: SITE_META.name },
@@ -65,106 +74,147 @@ export default async function UpcomingPage() {
   return (
     <>
       <JsonLd data={schemas} />
+      <ParallaxEngine />
+      <SagaScrollRail chapters={UPCOMING_CHAPTERS} />
 
-      <div className="mx-auto max-w-7xl space-y-16 px-4 py-12 sm:px-6 lg:px-8">
-        <div>
-          <nav aria-label="Breadcrumb" className="mb-6 text-xs text-slate-400">
-            <Link href="/" className="hover:text-white">
-              Início
-            </Link>{" "}
-            / <span className="text-slate-200">Próximos Capítulos</span>
-          </nav>
+      {/* HERO CINEMA 70MM DOS PRÓXIMOS CAPÍTULOS */}
+      <section id="topo-proximos" className="cine-chapter !pt-32">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="https://image.tmdb.org/t/p/w1280/dWqNVcZ0NOK9MCNdI6qHTcuSzZ3.jpg"
+          alt=""
+          data-parallax="64"
+          className="cine-art cine-art--right"
+        />
 
-          <header className="max-w-4xl">
-            <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.24em] text-[#E62429]">
-              <Radio className="h-4 w-4 animate-pulse" />
-              Calendário Cinematográfico · Fase 6 & Fase 7
-            </p>
-            <h1 className="mt-2 font-cinema text-5xl leading-[0.95] text-white sm:text-7xl">
-              PRÓXIMOS CAPÍTULOS DO MCU
-            </h1>
-            <p className="mt-4 text-base leading-relaxed text-slate-300">
-              Acompanhe a contagem regressiva, as datas de estreia rumo a <strong>Vingadores: Doomsday</strong>,{" "}
-              <strong>Vingadores: Guerras Secretas</strong> e a chegada dos <strong>X-Men</strong> na Fase 7, junto
-              dos trailers mais recentes do canal oficial <code>@marvel</code>.
-            </p>
-          </header>
+        <div className="mx-auto w-full max-w-[1260px] space-y-10">
+          <div className="grid lg:grid-cols-[minmax(0,680px)_1fr]">
+            <CinematicReveal variant="multiverse">
+              <div className="cine-panel">
+                <nav aria-label="Breadcrumb" className="mb-4 text-xs text-[#9A948A]">
+                  <Link href="/" className="hover:text-[#F4F0E8]">
+                    Abertura
+                  </Link>{" "}
+                  / <span className="text-[#D9B26F]">Próximos Capítulos</span>
+                </nav>
+
+                <span className="block text-xs font-semibold uppercase tracking-[0.3em] text-[#E62429]">
+                  Calendário Cinematográfico · Fase 6 & Fase 7
+                </span>
+                <h1 className="mt-3 font-cinema text-5xl leading-[0.94] text-[#F4F0E8] sm:text-7xl">
+                  PRÓXIMOS CAPÍTULOS DO MCU
+                </h1>
+                <p className="mt-4 text-sm leading-relaxed text-[#B4AFA6] sm:text-base">
+                  Acompanhe a contagem regressiva e todas as estreias rumo a{" "}
+                  <strong className="text-[#F4F0E8]">Vingadores: Doomsday</strong>,{" "}
+                  <strong className="text-[#F4F0E8]">Vingadores: Guerras Secretas</strong> e a chegada dos{" "}
+                  <strong className="text-[#FACC15]">X-Men</strong> nos cinemas.
+                </p>
+              </div>
+            </CinematicReveal>
+          </div>
+
+          <CinematicReveal variant="portal">
+            <CountdownBanner premiere={nextPremiere} />
+          </CinematicReveal>
         </div>
+      </section>
 
-        <CountdownBanner premiere={nextPremiere} />
+      {/* CALENDÁRIO COMPLETO FASE 6 E 7 */}
+      <section id="calendario-fase6" className="cine-chapter !min-h-0 !py-16">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="https://image.tmdb.org/t/p/w1280/s94NjfKkcSczZ1FembwmQZwsuwY.jpg"
+          alt=""
+          data-parallax="48"
+          className="cine-art cine-art--bg"
+        />
 
-        <section aria-labelledby="calendario-fase6">
-          <div className="flex items-center justify-between gap-4">
-            <h2 id="calendario-fase6" className="flex items-center gap-2 font-cinema text-4xl text-white">
-              <CalendarClock className="h-7 w-7 text-[#F5C451]" />
-              CALENDÁRIO COMPLETO (FASE 6 E FUTURO)
-            </h2>
-          </div>
-
-          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {upcoming.map((work) => (
-              <WorkPosterCard
-                key={work.slug}
-                work={work}
-                orderBadge={`F${work.phase}`}
-              />
-            ))}
-          </div>
-        </section>
-
-        <section aria-labelledby="videos-ao-vivo">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.22em] text-[#E62429]">
-                <Youtube className="h-4 w-4" />
-                Canal Oficial Marvel Entertainment (@marvel)
-              </p>
-              <h2 id="videos-ao-vivo" className="mt-2 font-cinema text-4xl text-white">
-                TRAILERS E ANÚNCIOS OFICIAIS RECENTES
+        <div className="mx-auto w-full max-w-[1260px] space-y-10">
+          <CinematicReveal variant="fade-up">
+            <div className="cine-panel">
+              <span className="block text-xs font-semibold uppercase tracking-[0.28em] text-[#38BDF8]">
+                Horizonte da Saga
+              </span>
+              <h2 className="mt-2 font-editorial text-3xl text-[#F4F0E8] sm:text-5xl">
+                Filmes e séries confirmados da Fase 6 e além
               </h2>
             </div>
-            <a
-              href={SITE_META.officialMarvelChannelUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-xs font-bold uppercase tracking-wider text-red-300 hover:text-white"
-            >
-              Ver todos no canal @marvel →
-            </a>
-          </div>
+          </CinematicReveal>
 
-          <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {officialVideosData.videos.map((v) => (
-              <a
-                key={v.id}
-                href={v.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group overflow-hidden rounded-2xl border border-white/10 bg-[#0D1017] transition hover:-translate-y-1 hover:border-[#E62429]/50"
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {upcoming.map((work, i) => (
+              <CinematicReveal
+                key={work.slug}
+                variant={work.slug === "x-men-mcu-fase-7" ? "claw-slash" : "fade-up"}
+                delayMs={(i % 3) * 90}
               >
-                <div className="relative aspect-video bg-black">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={v.thumbnail}
-                    alt={v.title}
-                    className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                    loading="lazy"
-                  />
-                  <span className="absolute bottom-2 right-2 rounded bg-black/80 px-2 py-0.5 text-[10px] font-semibold text-white">
-                    {v.publishedAt}
-                  </span>
-                </div>
-                <div className="p-4">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-[#E62429]">{v.channelName}</p>
-                  <h3 className="mt-1 line-clamp-2 text-sm font-semibold text-white group-hover:text-[#F5C451]">
-                    {v.title}
-                  </h3>
-                </div>
-              </a>
+                <WorkPosterCard work={work} orderBadge={`F${work.phase}`} />
+              </CinematicReveal>
             ))}
           </div>
-        </section>
-      </div>
+        </div>
+      </section>
+
+      {/* TRAILERS DO CANAL @MARVEL */}
+      <section id="videos-marvel" className="cine-chapter !min-h-0 !py-16">
+        <div className="mx-auto w-full max-w-[1260px] space-y-8">
+          <CinematicReveal variant="fade-up">
+            <div className="cine-panel flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+              <div>
+                <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.28em] text-[#E62429]">
+                  <Youtube className="h-4 w-4" />
+                  Canal Oficial Marvel Entertainment (@marvel)
+                </span>
+                <h2 className="mt-2 font-editorial text-3xl text-[#F4F0E8] sm:text-4xl">
+                  Trailers e anúncios oficiais recentes
+                </h2>
+              </div>
+              <a
+                href={SITE_META.officialMarvelChannelUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex shrink-0 items-center gap-2 rounded-full border border-white/20 px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-[#F4F0E8] transition hover:border-[#E62429] hover:text-red-300"
+              >
+                Abrir @marvel
+                <ArrowRight className="h-4 w-4" />
+              </a>
+            </div>
+          </CinematicReveal>
+
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {officialVideosData.videos.map((v, i) => (
+              <CinematicReveal key={v.id} variant="fade-up" delayMs={(i % 3) * 80}>
+                <a
+                  href={v.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group block h-full overflow-hidden rounded-[20px] border border-white/10 bg-[#0E0E13]/85 backdrop-blur-md transition duration-500 hover:-translate-y-1.5 hover:border-[#E62429]/55"
+                >
+                  <div className="relative aspect-video bg-black">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={v.thumbnail}
+                      alt={v.title}
+                      className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
+                      loading="lazy"
+                    />
+                    <span className="absolute bottom-2 right-2 rounded bg-black/80 px-2 py-0.5 text-[10px] font-semibold text-white">
+                      {v.publishedAt}
+                    </span>
+                  </div>
+                  <div className="p-4">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-[#E62429]">{v.channelName}</p>
+                    <h3 className="mt-1 line-clamp-2 text-sm font-semibold text-[#F4F0E8] group-hover:text-[#D9B26F]">
+                      {v.title}
+                    </h3>
+                  </div>
+                </a>
+              </CinematicReveal>
+            ))}
+          </div>
+        </div>
+      </section>
     </>
   );
 }
