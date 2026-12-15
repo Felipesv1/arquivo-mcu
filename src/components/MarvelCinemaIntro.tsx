@@ -72,6 +72,7 @@ export function MarvelCinemaIntro() {
   const [source, setSource] = useState<IntroSource>("classic-intro");
   const [muted, setMuted] = useState(true);
   const [playing, setPlaying] = useState(true);
+  const [videoReady, setVideoReady] = useState(false);
   const [progress, setProgress] = useState(0);
 
   const videoId =
@@ -87,6 +88,45 @@ export function MarvelCinemaIntro() {
       // ignore
     }
   };
+
+  // Oculta completamente o ícone/spinner inicial de "despause" do YouTube:
+  // o vídeo só faz fade-in suave depois de confirmar que já está fluindo (playerState === 1).
+  useEffect(() => {
+    setVideoReady(false);
+    let fallbackTimer: number | null = null;
+
+    const onMessage = (ev: MessageEvent) => {
+      if (typeof ev.data !== "string") return;
+      if (!ev.origin.includes("youtube.com")) return;
+      try {
+        const msg = JSON.parse(ev.data) as {
+          event?: string;
+          info?: number | { playerState?: number };
+        };
+        const state =
+          msg.event === "onStateChange" && typeof msg.info === "number"
+            ? msg.info
+            : msg.event === "infoDelivery" && typeof msg.info === "object" && msg.info
+              ? msg.info.playerState
+              : undefined;
+
+        if (state === 1) {
+          // Pequeno atraso de 350ms após começar a tocar garante que o ícone central do YouTube já sumiu
+          window.setTimeout(() => setVideoReady(true), 350);
+        }
+      } catch {
+        // ignore non-JSON messages
+      }
+    };
+
+    window.addEventListener("message", onMessage);
+    fallbackTimer = window.setTimeout(() => setVideoReady(true), 2400);
+
+    return () => {
+      window.removeEventListener("message", onMessage);
+      if (fallbackTimer) window.clearTimeout(fallbackTimer);
+    };
+  }, [videoId]);
 
   // Assim que o visitante interage com a página pela 1ª vez, libera o áudio bem baixinho (18%)
   useEffect(() => {
@@ -252,12 +292,27 @@ export function MarvelCinemaIntro() {
           className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-40"
         />
 
-        {/* Vídeo oficial Marvel Studios estável em 16:9 real full-bleed (zero espaçamento, zero zoom tremido) */}
-        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        {/* Vídeo oficial Marvel Studios estável em 16:9 real full-bleed:
+            entra com crossfade suave apenas quando já está fluindo (nunca mostra ícone de despause/carregando) */}
+        <div
+          className={`pointer-events-none absolute inset-0 overflow-hidden transition-opacity duration-1000 ${
+            videoReady ? "opacity-100" : "opacity-0"
+          }`}
+        >
           <iframe
             ref={iframeRef}
             key={videoId}
             src={embedUrl}
+            onLoad={() => {
+              try {
+                iframeRef.current?.contentWindow?.postMessage(
+                  JSON.stringify({ event: "listening", id: 1, channel: "widget" }),
+                  "*"
+                );
+              } catch {
+                // ignore
+              }
+            }}
             title={
               source === "classic-intro"
                 ? "Abertura Oficial Marvel Studios em Modo Cinema"
