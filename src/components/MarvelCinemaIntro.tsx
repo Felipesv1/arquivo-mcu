@@ -67,6 +67,7 @@ export function MarvelCinemaIntro() {
   const wrapRef = useRef<HTMLElement | null>(null);
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const userExplicitMuteRef = useRef(false);
 
   const [source, setSource] = useState<IntroSource>("classic-intro");
   const [muted, setMuted] = useState(true);
@@ -75,6 +76,48 @@ export function MarvelCinemaIntro() {
 
   const videoId =
     source === "classic-intro" ? SITE_META.officialIntroYoutubeId : SITE_META.officialMarvelFallbackId;
+
+  const sendPlayerCommand = (func: string, args: unknown[] = []) => {
+    try {
+      iframeRef.current?.contentWindow?.postMessage(
+        JSON.stringify({ event: "command", func, args }),
+        "*"
+      );
+    } catch {
+      // ignore
+    }
+  };
+
+  // Assim que o visitante interage com a página pela 1ª vez, libera o áudio bem baixinho (18%)
+  useEffect(() => {
+    const enableSoftAmbientSound = () => {
+      if (userExplicitMuteRef.current) return;
+      sendPlayerCommand("setVolume", [18]);
+      sendPlayerCommand("unMute");
+      sendPlayerCommand("playVideo");
+      setMuted(false);
+      setPlaying(true);
+    };
+
+    const onFirstGesture = (ev: Event) => {
+      const target = ev.target as HTMLElement | null;
+      if (target?.closest("[data-sound-control]")) {
+        window.removeEventListener("pointerdown", onFirstGesture);
+        window.removeEventListener("keydown", onFirstGesture);
+        return;
+      }
+      enableSoftAmbientSound();
+      window.removeEventListener("pointerdown", onFirstGesture);
+      window.removeEventListener("keydown", onFirstGesture);
+    };
+
+    window.addEventListener("pointerdown", onFirstGesture, { passive: true });
+    window.addEventListener("keydown", onFirstGesture, { passive: true });
+    return () => {
+      window.removeEventListener("pointerdown", onFirstGesture);
+      window.removeEventListener("keydown", onFirstGesture);
+    };
+  }, [videoId]);
 
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -165,24 +208,16 @@ export function MarvelCinemaIntro() {
     };
   }, []);
 
-  const sendPlayerCommand = (func: string) => {
-    try {
-      iframeRef.current?.contentWindow?.postMessage(
-        JSON.stringify({ event: "command", func, args: [] }),
-        "*"
-      );
-    } catch {
-      // ignore
-    }
-  };
-
   const toggleMute = () => {
     if (muted) {
+      userExplicitMuteRef.current = false;
+      sendPlayerCommand("setVolume", [18]);
       sendPlayerCommand("unMute");
       sendPlayerCommand("playVideo");
       setMuted(false);
       setPlaying(true);
     } else {
+      userExplicitMuteRef.current = true;
       sendPlayerCommand("mute");
       setMuted(true);
     }
@@ -303,15 +338,19 @@ export function MarvelCinemaIntro() {
         <div className="absolute bottom-6 right-5 z-30 flex flex-wrap items-center justify-end gap-2 sm:right-8">
           <button
             type="button"
-            onClick={toggleMute}
-            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[11px] font-bold uppercase tracking-wider backdrop-blur-md transition ${
+            data-sound-control="true"
+            onClick={(e) => {
+              e.stopPropagation();
+              toggleMute();
+            }}
+            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[11px] font-semibold uppercase tracking-wider backdrop-blur-md transition ${
               muted
-                ? "bg-[#E62429] text-white shadow-[0_0_24px_rgba(230,36,41,0.65)] hover:bg-red-500"
-                : "border border-emerald-400/50 bg-emerald-500/20 text-emerald-200"
+                ? "border border-white/20 bg-black/60 text-[#F4F0E8] hover:border-[#D9B26F] hover:text-[#D9B26F]"
+                : "border border-[#D9B26F]/50 bg-[#D9B26F]/20 text-[#F4F0E8]"
             }`}
           >
-            {muted ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
-            {muted ? "Ativar Fanfarra" : "Som Ativo"}
+            {muted ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5 text-[#D9B26F]" />}
+            {muted ? "Ativar Som" : "Som Ambiente"}
           </button>
 
           <button
@@ -329,7 +368,7 @@ export function MarvelCinemaIntro() {
             className="hidden items-center gap-1.5 rounded-full border border-white/20 bg-black/55 px-3 py-2 text-[11px] font-medium text-[#F4F0E8] backdrop-blur-md hover:bg-white/15 sm:inline-flex"
           >
             <Youtube className="h-3.5 w-3.5 text-[#E62429]" />
-            {source === "classic-intro" ? "@marvel Oficial" : "Fanfarra Clássica"}
+            {source === "classic-intro" ? "@marvel Oficial" : "Abertura Clássica"}
           </button>
 
           <a
