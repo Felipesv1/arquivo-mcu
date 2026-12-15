@@ -244,11 +244,16 @@ export function MarvelCinemaIntro() {
   return (
     <section ref={wrapRef} id="abertura" className="cine-stage-wrap">
       <div className="cine-stage">
-        {/* Vídeo oficial Marvel Studios em reprodução contínua full-bleed */}
-        <div
-          className="pointer-events-none absolute inset-0 overflow-hidden transition-transform duration-300"
-          style={{ transform: `scale(${(1.06 + progress * 0.08).toFixed(3)})` }}
-        >
+        {/* Fundo cinematográfico imediato (evita tela preta ou salto enquanto o vídeo carrega) */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="https://image.tmdb.org/t/p/w1280/7RyHsO4yDXtBv1zUU3mTpHeQ0d5.jpg"
+          alt=""
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-40"
+        />
+
+        {/* Vídeo oficial Marvel Studios estável em 16:9 real full-bleed (zero espaçamento, zero zoom tremido) */}
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
           <iframe
             ref={iframeRef}
             key={videoId}
@@ -258,7 +263,12 @@ export function MarvelCinemaIntro() {
                 ? "Abertura Oficial Marvel Studios em Modo Cinema"
                 : "Marvel Studios Celebrates The Movies — Canal Oficial @marvel"
             }
-            className="absolute left-1/2 top-1/2 h-[56.25vw] min-h-[124%] w-[177.78vh] min-w-[124%] -translate-x-1/2 -translate-y-1/2"
+            className="absolute left-1/2 top-1/2 border-0"
+            style={{
+              width: "max(100vw, 177.78vh)",
+              height: "max(100vh, 56.25vw)",
+              transform: "translate3d(-50%, -50%, 0) scale(1.16)",
+            }}
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             allowFullScreen
           />

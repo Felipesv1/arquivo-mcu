@@ -95,15 +95,25 @@ async function fetchJsonWithTimeout<T>(
  * Retorna em tempo real o próximo filme/série oficial do MCU, data de estreia exata,
  * pôster oficial HD da TMDB e a produção seguinte na fila.
  */
+let nextMcuCache: { expires: number; promise: Promise<{ data: NextMcuApiPayload | null; isLive: boolean }> } | null = null;
+
 export async function getNextMcuFromLiveApi(): Promise<{
   data: NextMcuApiPayload | null;
   isLive: boolean;
 }> {
-  const data = await fetchJsonWithTimeout<NextMcuApiPayload>(NEXT_MCU_API, 5000);
-  if (data && data.title && data.release_date) {
-    return { data, isLive: true };
+  const now = Date.now();
+  if (nextMcuCache && nextMcuCache.expires > now) {
+    return nextMcuCache.promise;
   }
-  return { data: null, isLive: false };
+  const promise = (async () => {
+    const data = await fetchJsonWithTimeout<NextMcuApiPayload>(NEXT_MCU_API, 5000);
+    if (data && data.title && data.release_date) {
+      return { data, isLive: true };
+    }
+    return { data: null, isLive: false };
+  })();
+  nextMcuCache = { expires: now + 300_000, promise };
+  return promise;
 }
 
 /**
@@ -118,33 +128,43 @@ const TVMAZE_QUERIES: Record<string, string> = {
   "magnum-wonder-man-2026": "Wonder Man",
 };
 
+let tvMazeCache: { expires: number; promise: Promise<Record<string, { poster?: string; rating?: number }>> } | null = null;
+
 async function fetchTvMazeMap(): Promise<
   Record<string, { poster?: string; rating?: number }>
 > {
-  const entries = Object.entries(TVMAZE_QUERIES);
-  const results = await Promise.all(
-    entries.map(async ([slug, query]) => {
-      const data = await fetchJsonWithTimeout<{
-        image?: { original?: string; medium?: string };
-        rating?: { average?: number | null };
-      }>(`${TVMAZE_BASE}${encodeURIComponent(query)}`, 4000);
-
-      if (!data) return [slug, null] as const;
-      return [
-        slug,
-        {
-          poster: data.image?.original || data.image?.medium,
-          rating: typeof data.rating?.average === "number" ? Number(data.rating.average.toFixed(1)) : undefined,
-        },
-      ] as const;
-    })
-  );
-
-  const map: Record<string, { poster?: string; rating?: number }> = {};
-  for (const [slug, val] of results) {
-    if (val) map[slug] = val;
+  const now = Date.now();
+  if (tvMazeCache && tvMazeCache.expires > now) {
+    return tvMazeCache.promise;
   }
-  return map;
+  const promise = (async () => {
+    const entries = Object.entries(TVMAZE_QUERIES);
+    const results = await Promise.all(
+      entries.map(async ([slug, query]) => {
+        const data = await fetchJsonWithTimeout<{
+          image?: { original?: string; medium?: string };
+          rating?: { average?: number | null };
+        }>(`${TVMAZE_BASE}${encodeURIComponent(query)}`, 4000);
+
+        if (!data) return [slug, null] as const;
+        return [
+          slug,
+          {
+            poster: data.image?.original || data.image?.medium,
+            rating: typeof data.rating?.average === "number" ? Number(data.rating.average.toFixed(1)) : undefined,
+          },
+        ] as const;
+      })
+    );
+
+    const map: Record<string, { poster?: string; rating?: number }> = {};
+    for (const [slug, val] of results) {
+      if (val) map[slug] = val;
+    }
+    return map;
+  })();
+  tvMazeCache = { expires: now + 300_000, promise };
+  return promise;
 }
 
 /**
