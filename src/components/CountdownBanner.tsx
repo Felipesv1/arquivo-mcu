@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, CalendarClock, Flame, Radio } from "lucide-react";
+import { ArrowRight, CalendarClock } from "lucide-react";
 import type { McuWork } from "@/types/mcu";
 
 interface CountdownBannerProps {
@@ -17,10 +17,10 @@ function getTimeLeft(targetIso: string) {
   const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
   const minutes = Math.floor((diff / (1000 * 60)) % 60);
   const seconds = Math.floor((diff / 1000) % 60);
-  return { days, hours, minutes, seconds, reached: diff === 0 };
+  return { days, hours, minutes, seconds };
 }
 
-export function CountdownBanner({ premiere, isLiveApi }: CountdownBannerProps) {
+export function CountdownBanner({ premiere }: CountdownBannerProps) {
   const [time, setTime] = useState(() => getTimeLeft(premiere.releaseDate));
 
   useEffect(() => {
@@ -31,67 +31,53 @@ export function CountdownBanner({ premiere, isLiveApi }: CountdownBannerProps) {
   }, [premiere.releaseDate]);
 
   return (
-    <div
-      className="relative overflow-hidden rounded-3xl border border-white/15 p-6 sm:p-8"
-      style={{
-        background: `radial-gradient(circle at 85% 20%, ${premiere.accentColor}40 0%, transparent 55%), linear-gradient(135deg, #0c1220 0%, #07090f 100%)`,
-      }}
-    >
+    <div className="cine-panel overflow-hidden">
       <div className="relative z-10 flex flex-col justify-between gap-8 lg:flex-row lg:items-center">
         <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
           {premiere.livePosterUrl && (
-            <div className="relative h-48 w-32 shrink-0 overflow-hidden rounded-2xl border border-white/20 shadow-[0_16px_40px_rgba(0,0,0,0.75)] sm:h-56 sm:w-40">
+            <div className="relative h-48 w-32 shrink-0 overflow-hidden rounded-2xl border border-white/15 shadow-[0_18px_48px_rgba(0,0,0,0.85)] sm:h-56 sm:w-40">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={premiere.livePosterUrl}
-                alt={`Pôster oficial de ${premiere.title}`}
+                alt={`Pôster de ${premiere.title}`}
                 className="h-full w-full object-cover"
               />
             </div>
           )}
 
           <div className="max-w-xl">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-2 rounded-full border border-[#E62429]/50 bg-[#E62429]/15 px-3 py-1 text-xs font-bold uppercase tracking-[0.2em] text-red-200">
-                <Flame className="h-3.5 w-3.5 text-[#E62429]" />
-                Próximo Grande Capítulo • Fase {premiere.phase}
-              </span>
-              {isLiveApi && (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-500/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-200">
-                  <Radio className="h-3 w-3 animate-pulse" />
-                  API MCU Ao Vivo
-                </span>
-              )}
-            </div>
+            <span className="inline-block text-xs font-semibold uppercase tracking-[0.28em] text-[#E62429]">
+              Próxima Grande Estreia · Fase {premiere.phase}
+            </span>
 
-            <h2 className="mt-4 font-cinema text-4xl tracking-wide text-white sm:text-6xl">
+            <h3 className="mt-2 font-cinema text-4xl tracking-wide text-[#F4F0E8] sm:text-6xl">
               {premiere.title}
-            </h2>
-            <p className="mt-2 flex items-center gap-2 text-sm font-medium text-[#F5C451]">
+            </h3>
+            <p className="mt-2 flex items-center gap-2 text-sm font-medium text-[#D9B26F]">
               <CalendarClock className="h-4 w-4" />
-              Data oficial (API): {premiere.releaseDate} • {premiere.displayDate}
+              Nos cinemas em {premiere.displayDate}
             </p>
-            <p className="mt-3 text-sm leading-relaxed text-slate-300">{premiere.summary60s}</p>
+            <p className="mt-3 text-sm leading-relaxed text-[#B4AFA6]">{premiere.summary60s}</p>
 
-            <div className="mt-5 flex flex-wrap gap-3">
+            <div className="mt-6 flex flex-wrap gap-3">
               <Link
                 href={`/obras/${premiere.slug}`}
-                className="inline-flex items-center gap-2 rounded-full bg-[#E62429] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition hover:bg-red-500"
+                className="inline-flex items-center gap-2 rounded-full bg-[#E62429] px-6 py-3 text-xs font-bold uppercase tracking-wider text-white transition hover:-translate-y-0.5 hover:bg-red-500"
               >
-                Ver dossiê completo
+                Ver Dossiê Completo
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
                 href="/proximos-lancamentos"
-                className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-slate-100 transition hover:bg-white/15"
+                className="inline-flex items-center gap-2 rounded-full border border-white/15 px-5 py-3 text-xs font-semibold uppercase tracking-wider text-[#F4F0E8] transition hover:border-[#D9B26F] hover:text-[#D9B26F]"
               >
-                Calendário Completo
+                Calendário de Estreias
               </Link>
             </div>
           </div>
         </div>
 
-        {/* Relógio ao vivo */}
+        {/* Contagem regressiva limpa e legível */}
         <div className="grid shrink-0 grid-cols-4 gap-2.5 sm:gap-3.5" aria-live="polite">
           {[
             { label: "Dias", value: time.days },
@@ -101,12 +87,12 @@ export function CountdownBanner({ premiere, isLiveApi }: CountdownBannerProps) {
           ].map((slot) => (
             <div
               key={slot.label}
-              className="flex min-w-[68px] flex-col items-center justify-center rounded-2xl border border-white/15 bg-black/60 px-2.5 py-4 backdrop-blur-md sm:min-w-[84px]"
+              className="flex min-w-[68px] flex-col items-center justify-center rounded-2xl border border-white/12 bg-black/55 px-2.5 py-4 backdrop-blur-md sm:min-w-[84px]"
             >
-              <span className="font-cinema text-4xl leading-none text-white sm:text-5xl">
+              <span className="font-cinema text-4xl leading-none text-[#F4F0E8] sm:text-5xl">
                 {String(slot.value).padStart(2, "0")}
               </span>
-              <span className="mt-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-400">
+              <span className="mt-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#9A948A]">
                 {slot.label}
               </span>
             </div>

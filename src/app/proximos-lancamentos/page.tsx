@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 };
 
 export default async function UpcomingPage() {
-  const [{ works, lastUpdated, nextMcuApiActive }, officialVideosData] = await Promise.all([
+  const [{ works, lastUpdated }, officialVideosData] = await Promise.all([
     getLiveMcuCatalog(),
     getOfficialMarvelVideos(6),
   ]);
@@ -78,21 +78,20 @@ export default async function UpcomingPage() {
           <header className="max-w-4xl">
             <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.24em] text-[#E62429]">
               <Radio className="h-4 w-4 animate-pulse" />
-              Sincronizado Automaticamente • Fase 6 & Fase 7
+              Calendário Cinematográfico · Fase 6 & Fase 7
             </p>
             <h1 className="mt-2 font-cinema text-5xl leading-[0.95] text-white sm:text-7xl">
-              RADAR DOS PRÓXIMOS CAPÍTULOS DO MCU
+              PRÓXIMOS CAPÍTULOS DO MCU
             </h1>
             <p className="mt-4 text-base leading-relaxed text-slate-300">
-              Acompanhe a contagem regressiva ao vivo, o calendário completo de filmes e séries rumo a{" "}
-              <strong>Vingadores: Doomsday</strong>, <strong>Vingadores: Guerras Secretas</strong> e a chegada dos{" "}
-              <strong>X-Men</strong> na Fase 7 — com atualização automática de vídeos oficiais do canal{" "}
-              <code>@marvel</code>.
+              Acompanhe a contagem regressiva, as datas de estreia rumo a <strong>Vingadores: Doomsday</strong>,{" "}
+              <strong>Vingadores: Guerras Secretas</strong> e a chegada dos <strong>X-Men</strong> na Fase 7, junto
+              dos trailers mais recentes do canal oficial <code>@marvel</code>.
             </p>
           </header>
         </div>
 
-        <CountdownBanner premiere={nextPremiere} isLiveApi={nextMcuApiActive} />
+        <CountdownBanner premiere={nextPremiere} />
 
         <section aria-labelledby="calendario-fase6">
           <div className="flex items-center justify-between gap-4">
@@ -118,9 +117,7 @@ export default async function UpcomingPage() {
             <div>
               <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.22em] text-[#E62429]">
                 <Youtube className="h-4 w-4" />
-                {officialVideosData.isLive
-                  ? "Feed Atom/RSS Oficial @marvel Conectado Ao Vivo"
-                  : "Seleção Oficial @marvel"}
+                Canal Oficial Marvel Entertainment (@marvel)
               </p>
               <h2 id="videos-ao-vivo" className="mt-2 font-cinema text-4xl text-white">
                 TRAILERS E ANÚNCIOS OFICIAIS RECENTES

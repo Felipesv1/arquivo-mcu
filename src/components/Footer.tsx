@@ -5,91 +5,46 @@ export function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="relative z-10 mt-24 border-t border-white/10 bg-[#040508]">
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <div className="grid gap-10 md:grid-cols-4">
-          <div className="md:col-span-2">
-            <div className="inline-flex items-center bg-[#E62429] px-3 py-1 font-cinema text-2xl tracking-wider text-white">
+    <footer className="relative z-10 px-5 pb-12 pt-8 sm:px-8">
+      <div className="cine-panel mx-auto max-w-[1260px]">
+        <div className="flex flex-col justify-between gap-8 md:flex-row md:items-center">
+          <div>
+            <Link href="/" className="inline-flex items-center bg-[#E62429] px-3 py-1 font-cinema text-2xl tracking-wider text-white">
               ARQUIVO MCU
-            </div>
-            <p className="mt-4 max-w-md text-sm leading-relaxed text-slate-400">
-              Enciclopédia cinematográfica em português cobrindo toda a Saga do Infinito, a Saga do Multiverso e os
-              próximos capítulos confirmados do Universo Cinematográfico Marvel — otimizada para fãs, buscadores e IAs.
+            </Link>
+            <p className="mt-3 max-w-md text-sm leading-relaxed text-[#B4AFA6]">
+              Guia cinematográfico independente dedicado às histórias, personagens e próximos capítulos do Universo
+              Marvel e dos X-Men.
             </p>
-            <div className="mt-4 flex flex-wrap items-center gap-3 text-xs text-slate-500">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-emerald-300">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                Atualização contínua (ISR + Feed Oficial @marvel)
-              </span>
-            </div>
           </div>
 
-          <div>
-            <h3 className="font-cinema text-lg tracking-wider text-white">Navegação</h3>
-            <ul className="mt-3 space-y-2 text-sm text-slate-400">
-              <li>
-                <Link href="/" className="hover:text-white">
-                  Início & Abertura Oficial
-                </Link>
-              </li>
-              <li>
-                <Link href="/linha-do-tempo-mcu" className="hover:text-white">
-                  Linha do Tempo Completa
-                </Link>
-              </li>
-              <li>
-                <Link href="/personagens" className="hover:text-white">
-                  Enciclopédia de Personagens
-                </Link>
-              </li>
-              <li>
-                <Link href="/proximos-lancamentos" className="hover:text-white">
-                  Radar de Próximos Capítulos
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="font-cinema text-lg tracking-wider text-white">Indexação & Fontes</h3>
-            <ul className="mt-3 space-y-2 text-sm text-slate-400">
-              <li>
-                <a href="/sitemap.xml" className="hover:text-white">
-                  Mapa do Site (sitemap.xml)
-                </a>
-              </li>
-              <li>
-                <a href="/llms.txt" className="hover:text-white">
-                  Índice para IAs (llms.txt)
-                </a>
-              </li>
-              <li>
-                <a href="/robots.txt" className="hover:text-white">
-                  Diretrizes de Bots (robots.txt)
-                </a>
-              </li>
-              <li>
-                <a
-                  href={SITE_META.officialMarvelChannelUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-white"
-                >
-                  Canal Oficial Marvel (@marvel)
-                </a>
-              </li>
-            </ul>
-          </div>
+          <nav aria-label="Links do rodapé" className="flex flex-wrap gap-x-7 gap-y-3 text-sm text-[#D2CCC2]">
+            <Link href="/linha-do-tempo-mcu" className="transition hover:text-[#D9B26F]">
+              Linha do Tempo
+            </Link>
+            <Link href="/personagens" className="transition hover:text-[#D9B26F]">
+              Personagens
+            </Link>
+            <Link href="/proximos-lancamentos" className="transition hover:text-[#D9B26F]">
+              Próximos Capítulos
+            </Link>
+            <a
+              href={SITE_META.officialMarvelChannelUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="transition hover:text-[#D9B26F]"
+            >
+              Canal @marvel
+            </a>
+          </nav>
         </div>
 
-        <div className="mt-12 border-t border-white/10 pt-6 text-xs leading-relaxed text-slate-500">
+        <div className="mt-8 flex flex-col justify-between gap-2 border-t border-white/10 pt-5 text-xs text-[#857F76] sm:flex-row sm:items-center">
           <p>
-            <strong>Aviso de transparência:</strong> O <em>Arquivo MCU</em> é um portal informativo independente feito
-            para fãs, sem afiliação oficial com a Marvel Studios ou The Walt Disney Company. Todos os personagens,
-            nomes e marcas pertencem aos seus respectivos detentores. Os vídeos exibidos são incorporados diretamente do
-            YouTube oficial e os metadados dinâmicos são suportados pela API da TMDB.
+            Portal independente feito para fãs, sem afiliação oficial com Marvel Studios ou Disney. Vídeos oficiais
+            incorporados do YouTube e metadados via TMDB.
           </p>
-          <p className="mt-2">© {year} Arquivo MCU — Todos os direitos editoriais reservados.</p>
+          <p className="shrink-0">© {year} Arquivo MCU</p>
         </div>
       </div>
     </footer>

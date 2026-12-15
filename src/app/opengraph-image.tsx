@@ -34,8 +34,8 @@ export default function OpenGraphImage() {
           >
             ARQUIVO MCU
           </div>
-          <div style={{ color: "#F5C451", fontSize: 22, letterSpacing: "0.18em", fontWeight: 700 }}>
-            FASES 1 A 7 • SEMPRE ATUALIZADO
+          <div style={{ color: "#D9B26F", fontSize: 22, letterSpacing: "0.2em", fontWeight: 700 }}>
+            EDIÇÃO CINEMA · FASES 1 A 7
           </div>
         </div>
 
@@ -43,15 +43,15 @@ export default function OpenGraphImage() {
           <div style={{ fontSize: 70, fontWeight: 900, lineHeight: 1.04 }}>
             TODA A SAGA MARVEL EM ORDEM CRONOLÓGICA
           </div>
-          <div style={{ fontSize: 26, color: "#CBD5E1", maxWidth: "960px", lineHeight: 1.35 }}>
-            Resumos em 60 segundos, linha do tempo interativa, personagens, abertura oficial e radar rumo a Vingadores:
-            Doomsday e Guerras Secretas.
+          <div style={{ fontSize: 26, color: "#D2CCC2", maxWidth: "960px", lineHeight: 1.35 }}>
+            Da Saga do Infinito ao Multiverso e à Era dos X-Men: linha do tempo interativa, personagens e próximos
+            capítulos nos cinemas.
           </div>
         </div>
 
-        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 20, color: "#94A3B8" }}>
-          <span>Saga do Infinito • Saga do Multiverso • Fase 7</span>
-          <span style={{ color: "#F5C451", fontWeight: 700 }}>SEO + GEO • Schema.org • llms.txt</span>
+        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 20, color: "#B4AFA6" }}>
+          <span>Saga do Infinito · Saga do Multiverso · X-Men</span>
+          <span style={{ color: "#D9B26F", fontWeight: 700 }}>arquivo-mcu.vercel.app</span>
         </div>
       </div>
     ),

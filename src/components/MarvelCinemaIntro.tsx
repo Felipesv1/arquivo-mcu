@@ -2,27 +2,168 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Film, Maximize2, Pause, Play, Sparkles, Volume2, VolumeX, Youtube } from "lucide-react";
+import { ArrowDown, Film, Pause, Play, Volume2, VolumeX, Youtube } from "lucide-react";
 import { SITE_META } from "@/data/mcu-index";
 
 type IntroSource = "classic-intro" | "official-marvel";
 
+interface MomentSpec {
+  id: string;
+  from: number;
+  to: number;
+  align: "left" | "right" | "center";
+  eyebrow: string;
+  title?: string;
+  editorial?: string;
+  body?: string;
+  accent: string;
+  cta?: boolean;
+}
+
+const MOMENTS: MomentSpec[] = [
+  {
+    id: "m1",
+    from: 0,
+    to: 0.24,
+    align: "left",
+    eyebrow: "ARQUIVO MCU · EDIÇÃO CINEMA",
+    title: "TODA A SAGA MARVEL",
+    body: "De uma caverna em 2008 ao colapso do Multiverso e ao despertar dos X-Men. Role devagar — a história inteira se revela cena a cena.",
+    accent: "#E62429",
+  },
+  {
+    id: "m2",
+    from: 0.28,
+    to: 0.52,
+    align: "right",
+    eyebrow: "ATO I · A SAGA DO INFINITO (2008–2019)",
+    editorial: "Vinte e três filmes, seis Joias do Infinito e um estalar de dedos que dividiu o universo.",
+    body: "Do primeiro voo do Homem de Ferro ao sacrifício de Ultimato — cada cena pós-créditos conectada em ordem cronológica.",
+    accent: "#D9B26F",
+  },
+  {
+    id: "m3",
+    from: 0.56,
+    to: 0.78,
+    align: "left",
+    eyebrow: "ATO II · A SAGA DO MULTIVERSO (2021–2027)",
+    editorial: "A Linha do Tempo Sagrada se rompeu. Loki segura os galhos do tempo. O Doutor Destino chegou.",
+    body: "Séries, filmes, o Quarteto Fantástico e as Incursões rumo a Vingadores: Doomsday e Guerras Secretas.",
+    accent: "#38BDF8",
+  },
+  {
+    id: "m4",
+    from: 0.82,
+    to: 1.01,
+    align: "center",
+    eyebrow: "ATO III · O DESPERTAR DOS X-MEN",
+    editorial: "Quando os mundos colidem, o Gene-X desperta para a próxima era do cinema.",
+    accent: "#FACC15",
+    cta: true,
+  },
+];
+
 export function MarvelCinemaIntro() {
+  const wrapRef = useRef<HTMLElement | null>(null);
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+
   const [source, setSource] = useState<IntroSource>("classic-intro");
   const [muted, setMuted] = useState(true);
   const [playing, setPlaying] = useState(true);
-  const [cinemaCleanMode, setCinemaCleanMode] = useState(false);
-
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (reduced) setPlaying(false);
-    }
-  }, []);
+  const [progress, setProgress] = useState(0);
 
   const videoId =
     source === "classic-intro" ? SITE_META.officialIntroYoutubeId : SITE_META.officialMarvelFallbackId;
+
+  useEffect(() => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) {
+      setProgress(0);
+      return;
+    }
+
+    let rafId = 0;
+    let current = 0;
+    let target = 0;
+
+    // Partículas cinematográficas sutis que mudam de cor conforme o Ato (Infinito -> Multiverso -> X-Men)
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext("2d") || null;
+    const particles = Array.from({ length: 42 }, (_, i) => ({
+      x: ((i * 73) % 100) / 100,
+      y: ((i * 37) % 100) / 100,
+      r: 1 + (i % 3) * 0.9,
+      speed: 0.00018 + (i % 5) * 0.00008,
+      drift: ((i % 7) - 3) * 0.00008,
+      phase: i * 0.7,
+    }));
+
+    const resizeCanvas = () => {
+      if (!canvas) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      canvas.width = Math.round(canvas.clientWidth * dpr);
+      canvas.height = Math.round(canvas.clientHeight * dpr);
+    };
+
+    const computeProgress = () => {
+      const el = wrapRef.current;
+      if (!el) return 0;
+      const rect = el.getBoundingClientRect();
+      const range = el.offsetHeight - window.innerHeight;
+      if (range <= 0) return 0;
+      return Math.min(1, Math.max(0, -rect.top / range));
+    };
+
+    resizeCanvas();
+    window.addEventListener("resize", resizeCanvas, { passive: true });
+
+    let frameTick = 0;
+    const loop = () => {
+      target = computeProgress();
+      current += (target - current) * 0.14;
+      if (Math.abs(target - current) < 0.0008) current = target;
+
+      setProgress((prev) => (Math.abs(prev - current) > 0.004 ? current : prev));
+
+      if (ctx && canvas) {
+        frameTick += 0.016;
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        // Cor da luz atmosférica varia com a rolagem: Vermelho/Ouro -> Azul Multiverso -> Amarelo X-Men
+        const color =
+          current < 0.45
+            ? "217, 178, 111"
+            : current < 0.78
+              ? "56, 189, 248"
+              : "250, 204, 21";
+
+        for (const p of particles) {
+          p.y -= p.speed + current * 0.00035;
+          p.x += p.drift;
+          if (p.y < -0.05) p.y = 1.05;
+          if (p.x < -0.05) p.x = 1.05;
+          if (p.x > 1.05) p.x = -0.05;
+
+          const alpha = 0.14 + 0.22 * Math.sin(frameTick * 1.4 + p.phase);
+          ctx.beginPath();
+          ctx.arc(p.x * w, p.y * h, p.r * 1.6, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${color}, ${alpha.toFixed(3)})`;
+          ctx.fill();
+        }
+      }
+
+      rafId = window.requestAnimationFrame(loop);
+    };
+
+    rafId = window.requestAnimationFrame(loop);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener("resize", resizeCanvas);
+    };
+  }, []);
 
   const sendPlayerCommand = (func: string) => {
     try {
@@ -31,7 +172,7 @@ export function MarvelCinemaIntro() {
         "*"
       );
     } catch {
-      // ignore postMessage errors
+      // ignore
     }
   };
 
@@ -66,137 +207,147 @@ export function MarvelCinemaIntro() {
   const embedUrl = `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1&loop=1&playlist=${videoId}&playsinline=1&controls=0&rel=0&modestbranding=1&iv_load_policy=3&disablekb=1&enablejsapi=1`;
 
   return (
-    <section className="relative overflow-hidden border-b border-white/10 bg-black">
-      {/* PALCO CINEMA FULL-BLEED WIDESCREEN COM AUTOPLAY AUTOMÁTICO */}
-      <div className="relative min-h-[78vh] w-full overflow-hidden bg-black sm:min-h-[84vh]">
-        {/* Barras anamórficas IMAX topo e base */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-20 h-4 bg-black sm:h-6" aria-hidden="true" />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-4 bg-black sm:h-6" aria-hidden="true" />
-
-        {/* Vídeo YouTube rodando automaticamente em plano cinematográfico full-bleed */}
-        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+    <section ref={wrapRef} id="abertura" className="cine-stage-wrap">
+      <div className="cine-stage">
+        {/* Vídeo oficial Marvel Studios em reprodução contínua full-bleed */}
+        <div
+          className="pointer-events-none absolute inset-0 overflow-hidden transition-transform duration-300"
+          style={{ transform: `scale(${(1.06 + progress * 0.08).toFixed(3)})` }}
+        >
           <iframe
             ref={iframeRef}
             key={videoId}
             src={embedUrl}
             title={
               source === "classic-intro"
-                ? "Abertura Oficial Marvel Studios em Reprodução Automática"
+                ? "Abertura Oficial Marvel Studios em Modo Cinema"
                 : "Marvel Studios Celebrates The Movies — Canal Oficial @marvel"
             }
-            className="absolute left-1/2 top-1/2 h-[56.25vw] min-h-[125%] w-[177.78vh] min-w-[125%] -translate-x-1/2 -translate-y-1/2 scale-[1.06]"
+            className="absolute left-1/2 top-1/2 h-[56.25vw] min-h-[124%] w-[177.78vh] min-w-[124%] -translate-x-1/2 -translate-y-1/2"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             allowFullScreen
           />
         </div>
 
-        {/* Vinheta cinematográfica para máxima legibilidade + clima de sala IMAX */}
-        <div
-          className={`pointer-events-none absolute inset-0 z-10 transition-opacity duration-500 ${
-            cinemaCleanMode
-              ? "bg-gradient-to-t from-black/80 via-transparent to-black/40 opacity-60"
-              : "bg-gradient-to-t from-[#06070A] via-[#06070A]/45 to-black/65 opacity-100"
-          }`}
+        {/* Partículas atmosféricas 60fps sincronizadas com o progresso da rolagem */}
+        <canvas
+          ref={canvasRef}
+          className="pointer-events-none absolute inset-0 z-10 h-full w-full"
           aria-hidden="true"
         />
 
-        {/* Barra superior de controles flutuantes */}
-        <div className="relative z-30 mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 pt-8 sm:px-6 sm:pt-10 lg:px-8">
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/65 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-200 backdrop-blur-md">
-            <span className="h-2 w-2 animate-pulse rounded-full bg-[#E62429]" />
-            <span>Abertura Marvel • Ao Vivo em Modo Cinema</span>
-          </div>
+        {/* Vinheta cinematográfica 70mm que funde a base suavemente ao #070709 */}
+        <div
+          className="pointer-events-none absolute inset-0 z-10"
+          style={{
+            background:
+              "radial-gradient(115% 88% at 50% 42%, rgba(7,7,9,0.14) 30%, rgba(7,7,9,0.72) 100%), linear-gradient(to bottom, rgba(7,7,9,0.52) 0%, transparent 26%, transparent 66%, #070709 100%)",
+          }}
+          aria-hidden="true"
+        />
 
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={toggleMute}
-              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition backdrop-blur-md ${
-                muted
-                  ? "bg-[#E62429] text-white shadow-[0_0_24px_rgba(230,36,41,0.75)] hover:bg-red-500"
-                  : "border border-emerald-400/50 bg-emerald-500/20 text-emerald-200 hover:bg-emerald-500/30"
-              }`}
-            >
-              {muted ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
-              {muted ? "Ativar Som da Fanfarra" : "Som Ativo"}
-            </button>
+        {/* 4 Momentos Narrativos estilo Barbearia Braga conduzidos pela rolagem */}
+        {MOMENTS.map((m) => {
+          const active = progress >= m.from && (progress < m.to || (m.to >= 1 && progress >= 1));
+          const alignClass =
+            m.align === "right" ? "cine-moment--right" : m.align === "center" ? "cine-moment--center" : "";
 
-            <button
-              type="button"
-              onClick={togglePlay}
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/60 px-3 py-1.5 text-xs font-medium text-slate-200 backdrop-blur-md hover:bg-white/15"
-              aria-label={playing ? "Pausar abertura" : "Reproduzir abertura"}
-            >
-              {playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
-              <span className="hidden sm:inline">{playing ? "Pausar" : "Tocar"}</span>
-            </button>
+          return (
+            <div key={m.id} className={`cine-moment z-20 ${alignClass} ${active ? "cine-moment--active" : ""}`}>
+              <div className="cine-panel cine-panel--glass">
+                <span
+                  className="mb-3 block text-[11px] font-semibold uppercase tracking-[0.28em]"
+                  style={{ color: m.accent }}
+                >
+                  {m.eyebrow}
+                </span>
 
-            <button
-              type="button"
-              onClick={() => switchSource(source === "classic-intro" ? "official-marvel" : "classic-intro")}
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/60 px-3 py-1.5 text-xs font-medium text-slate-200 backdrop-blur-md hover:bg-white/15"
-            >
-              <Youtube className="h-3.5 w-3.5 text-[#E62429]" />
-              {source === "classic-intro" ? "Trocar: @marvel Oficial" : "Trocar: Abertura Clássica"}
-            </button>
+                {m.title ? (
+                  <h1 className="font-cinema text-5xl leading-[0.95] text-[#F4F0E8] sm:text-7xl lg:text-8xl">
+                    {m.title}
+                  </h1>
+                ) : (
+                  <p className="font-editorial text-2xl leading-[1.18] text-[#F4F0E8] sm:text-4xl">
+                    {m.editorial}
+                  </p>
+                )}
 
-            <button
-              type="button"
-              onClick={() => setCinemaCleanMode((v) => !v)}
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/60 px-3 py-1.5 text-xs font-medium text-slate-200 backdrop-blur-md hover:bg-white/15"
-            >
-              <Maximize2 className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">{cinemaCleanMode ? "Mostrar Texto" : "Tela Limpa"}</span>
-            </button>
-          </div>
+                {m.body && (
+                  <p className="mt-4 text-sm leading-relaxed text-[#D2CCC2] sm:text-base">{m.body}</p>
+                )}
+
+                {m.cta && (
+                  <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+                    <Link
+                      href="/linha-do-tempo-mcu"
+                      className="inline-flex items-center gap-2 rounded-full bg-[#E62429] px-7 py-3.5 text-xs font-bold uppercase tracking-wider text-white shadow-[0_0_32px_rgba(230,36,41,0.55)] transition hover:-translate-y-0.5 hover:bg-red-500"
+                    >
+                      <Film className="h-4 w-4" />
+                      Explorar Linha do Tempo
+                    </Link>
+                    <a
+                      href="#capitulo-01"
+                      className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/50 px-6 py-3.5 text-xs font-semibold uppercase tracking-wider text-[#F4F0E8] backdrop-blur-md transition hover:border-[#D9B26F] hover:text-[#D9B26F]"
+                    >
+                      Continuar a Jornada
+                      <ArrowDown className="h-3.5 w-3.5" />
+                    </a>
+                  </div>
+                )}
+              </div>
+            </div>
+          );
+        })}
+
+        {/* Controles discretos de cinema no canto inferior direito */}
+        <div className="absolute bottom-6 right-5 z-30 flex flex-wrap items-center justify-end gap-2 sm:right-8">
+          <button
+            type="button"
+            onClick={toggleMute}
+            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[11px] font-bold uppercase tracking-wider backdrop-blur-md transition ${
+              muted
+                ? "bg-[#E62429] text-white shadow-[0_0_24px_rgba(230,36,41,0.65)] hover:bg-red-500"
+                : "border border-emerald-400/50 bg-emerald-500/20 text-emerald-200"
+            }`}
+          >
+            {muted ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
+            {muted ? "Ativar Fanfarra" : "Som Ativo"}
+          </button>
+
+          <button
+            type="button"
+            onClick={togglePlay}
+            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-black/55 text-[#F4F0E8] backdrop-blur-md hover:bg-white/15"
+            aria-label={playing ? "Pausar abertura" : "Reproduzir abertura"}
+          >
+            {playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => switchSource(source === "classic-intro" ? "official-marvel" : "classic-intro")}
+            className="hidden items-center gap-1.5 rounded-full border border-white/20 bg-black/55 px-3 py-2 text-[11px] font-medium text-[#F4F0E8] backdrop-blur-md hover:bg-white/15 sm:inline-flex"
+          >
+            <Youtube className="h-3.5 w-3.5 text-[#E62429]" />
+            {source === "classic-intro" ? "@marvel Oficial" : "Fanfarra Clássica"}
+          </button>
+
+          <a
+            href="#capitulo-01"
+            className="rounded-full border border-white/15 bg-black/50 px-3 py-2 text-[11px] text-[#B4AFA6] backdrop-blur-md hover:border-white/35 hover:text-white"
+          >
+            Pular
+          </a>
         </div>
 
-        {/* Conteúdo Hero Editorial sobre o vídeo cinematográfico */}
+        {/* Dica vertical de rolagem (desaparece assim que o usuário começa a rolar) */}
         <div
-          className={`relative z-20 mx-auto flex min-h-[62vh] max-w-7xl flex-col justify-end px-4 pb-14 pt-20 transition-all duration-500 sm:min-h-[68vh] sm:px-6 lg:px-8 ${
-            cinemaCleanMode ? "pointer-events-none opacity-0" : "opacity-100"
-          }`}
+          className="cine-scroll-cue z-20"
+          style={{ opacity: progress > 0.03 ? 0 : 0.78 }}
+          aria-hidden="true"
         >
-          <div className="max-w-3xl">
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#F5C451]/45 bg-black/65 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.22em] text-[#F5C451] backdrop-blur-md">
-              <Sparkles className="h-3.5 w-3.5" />
-              Fases 1 a 7 • Saga do Infinito à Saga do Multiverso
-            </div>
-
-            <h1 className="font-cinema text-5xl leading-[0.94] tracking-wider text-white drop-shadow-[0_8px_32px_rgba(0,0,0,0.95)] sm:text-7xl lg:text-8xl">
-              TODA A SAGA <span className="bg-[#E62429] px-3 text-white">MCU</span> EM UM SÓ LUGAR
-            </h1>
-
-            <p className="mt-4 max-w-2xl text-sm leading-relaxed text-slate-200 drop-shadow sm:text-lg">
-              Linha do tempo cronológica e de lançamento, resumos em 60 segundos, enciclopédia visual de personagens e
-              radar ao vivo rumo a <strong className="text-[#F5C451]">Vingadores: Doomsday</strong> e{" "}
-              <strong className="text-sky-300">Guerras Secretas</strong>.
-            </p>
-
-            <div className="mt-7 flex flex-wrap items-center gap-3">
-              <Link
-                href="/linha-do-tempo-mcu"
-                className="inline-flex items-center gap-2 rounded-full bg-[#E62429] px-6 py-3.5 text-xs font-bold uppercase tracking-wider text-white shadow-[0_0_32px_rgba(230,36,41,0.65)] transition hover:scale-[1.03] hover:bg-red-500 sm:text-sm"
-              >
-                <Film className="h-4 w-4" />
-                Explorar Linha do Tempo
-              </Link>
-
-              <Link
-                href="/personagens"
-                className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/65 px-6 py-3.5 text-xs font-semibold uppercase tracking-wider text-white backdrop-blur-md transition hover:border-[#F5C451] hover:bg-black/85 sm:text-sm"
-              >
-                Ver Personagens
-              </Link>
-
-              <Link
-                href="/proximos-lancamentos"
-                className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-5 py-3.5 text-xs font-semibold uppercase tracking-wider text-slate-100 backdrop-blur-md transition hover:bg-white/20"
-              >
-                Próximos Capítulos
-              </Link>
-            </div>
-          </div>
+          <span />
+          role
         </div>
       </div>
     </section>

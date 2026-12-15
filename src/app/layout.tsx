@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Bebas_Neue, Inter } from "next/font/google";
+import { Bebas_Neue, Fraunces, Inter_Tight } from "next/font/google";
 import "./globals.css";
 import { SITE_META } from "@/data/mcu-index";
 import { Navbar } from "@/components/Navbar";
@@ -12,14 +12,22 @@ const bebasNeue = Bebas_Neue({
   display: "swap",
 });
 
-const inter = Inter({
+const fraunces = Fraunces({
+  weight: ["300", "500"],
   subsets: ["latin"],
-  variable: "--font-inter",
+  variable: "--font-fraunces",
+  display: "swap",
+});
+
+const interTight = Inter_Tight({
+  weight: ["400", "500", "600", "700"],
+  subsets: ["latin"],
+  variable: "--font-inter-tight",
   display: "swap",
 });
 
 export const viewport: Viewport = {
-  themeColor: "#06070A",
+  themeColor: "#070709",
   colorScheme: "dark",
 };
 
@@ -33,6 +41,7 @@ export const metadata: Metadata = {
   keywords: [
     "MCU",
     "Marvel",
+    "X-Men",
     "Linha do tempo Marvel",
     "Ordem cronológica MCU",
     "Saga do Infinito",
@@ -41,7 +50,6 @@ export const metadata: Metadata = {
     "Vingadores Guerras Secretas",
     "Resumo filmes Marvel",
     "Próximos filmes da Marvel",
-    "Séries Marvel Disney+",
   ],
   authors: [{ name: "Arquivo MCU Editorial" }],
   creator: "Arquivo MCU",
@@ -76,9 +84,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR" className={`${bebasNeue.variable} ${inter.variable}`}>
-      <body className="min-h-screen bg-[#06070A] text-slate-100 antialiased selection:bg-[#E62429] selection:text-white">
-        <div className="film-grain" aria-hidden="true" />
+    <html lang="pt-BR" className={`${bebasNeue.variable} ${fraunces.variable} ${interTight.variable}`}>
+      <body className="min-h-screen bg-[#070709] text-[#F4F0E8] antialiased selection:bg-[#E62429] selection:text-white">
         <Navbar />
         <main className="relative z-10">{children}</main>
         <Footer />
