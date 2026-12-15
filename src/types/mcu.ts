@@ -69,6 +69,10 @@ export interface McuCharacter {
   accentColor: string;
   secondaryColor: string;
   iconicQuote: string;
+  tmdbPersonId?: number;
+  posterUrl: string;
+  backdropUrl: string;
+  actorPhotoUrl: string;
 }
 
 export interface SagaInfo {

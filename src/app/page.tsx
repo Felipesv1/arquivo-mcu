@@ -261,20 +261,42 @@ export default async function HomePage() {
               <Link
                 key={char.slug}
                 href={`/personagens/${char.slug}`}
-                className="group relative overflow-hidden rounded-2xl border border-white/10 bg-[#0D1017] p-5 transition hover:-translate-y-1 hover:border-white/25"
+                className="group relative overflow-hidden rounded-2xl border border-white/10 bg-[#0D1017] transition hover:-translate-y-1.5 hover:border-white/25"
               >
-                <div
-                  className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full opacity-25 blur-2xl transition group-hover:opacity-45"
-                  style={{ backgroundColor: char.accentColor }}
-                />
-                <span className="rounded-full border border-white/15 bg-black/50 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-300">
-                  {char.alignment} • {char.status}
-                </span>
-                <h3 className="mt-3 font-cinema text-3xl text-white group-hover:text-[#F5C451]">{char.alias}</h3>
-                <p className="text-xs font-medium text-slate-400">
-                  {char.name} ({char.actor})
-                </p>
-                <p className="mt-3 line-clamp-3 text-xs leading-relaxed text-slate-300">{char.summary60s}</p>
+                <div className="relative aspect-[16/10] w-full overflow-hidden bg-black">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={char.backdropUrl}
+                    alt={`Imagem de ${char.alias}`}
+                    className="h-full w-full object-cover opacity-85 transition duration-500 group-hover:scale-105 group-hover:opacity-100"
+                    loading="lazy"
+                  />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0D1017] via-transparent to-black/40" />
+                  <span className="absolute left-3 top-3 rounded-full border border-white/20 bg-black/70 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-200 backdrop-blur-sm">
+                    {char.alignment} • {char.status}
+                  </span>
+                </div>
+
+                <div className="p-4">
+                  <div className="flex items-center gap-3">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={char.actorPhotoUrl}
+                      alt={char.actor}
+                      className="h-10 w-10 shrink-0 rounded-full object-cover object-top ring-1 ring-white/25"
+                      loading="lazy"
+                    />
+                    <div>
+                      <h3 className="font-cinema text-2xl leading-none text-white group-hover:text-[#F5C451]">
+                        {char.alias}
+                      </h3>
+                      <p className="mt-0.5 text-[11px] font-medium text-slate-400">
+                        {char.name} ({char.actor})
+                      </p>
+                    </div>
+                  </div>
+                  <p className="mt-3 line-clamp-2 text-xs leading-relaxed text-slate-300">{char.summary60s}</p>
+                </div>
               </Link>
             ))}
           </div>

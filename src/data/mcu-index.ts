@@ -5,12 +5,25 @@ import type { McuCharacter, McuWork } from "@/types/mcu";
 
 export const ALL_MCU_WORKS: McuWork[] = [...INFINITY_SAGA_WORKS, ...MULTIVERSE_SAGA_WORKS];
 
+function resolveSiteUrl(): string {
+  if (process.env.NEXT_PUBLIC_SITE_URL) {
+    return process.env.NEXT_PUBLIC_SITE_URL.replace(/\/+$/, "");
+  }
+  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
+    return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
+  }
+  if (process.env.VERCEL_URL) {
+    return `https://${process.env.VERCEL_URL}`;
+  }
+  return "https://arquivo-mcu.vercel.app";
+}
+
 export const SITE_META = {
   name: "ARQUIVO MCU",
   fullTitle: "Arquivo MCU — Toda a História, Linha do Tempo e Próximos Capítulos da Saga Marvel",
   description:
     "Portal cinematográfico sempre atualizado com toda a história do Universo Cinematográfico Marvel (MCU): linha do tempo cronológica e de lançamento, resumos em 60 segundos, personagens e radar dos próximos filmes e séries.",
-  siteUrl: process.env.NEXT_PUBLIC_SITE_URL || "http://127.0.0.1:4180",
+  siteUrl: resolveSiteUrl(),
   officialIntroYoutubeId: "os2C0TdDphc",
   officialIntroHdYoutubeId: "-NX1urQtBcg",
   officialMarvelFallbackId: "QdpxoFcdORI",

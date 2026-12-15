@@ -3,9 +3,12 @@
 ## Resumo do Projeto
 - **Projeto:** Arquivo MCU — Portal Cinematográfico da Saga Marvel (Fases 1 a 7)
 - **Diretório Local:** `C:\Users\feper\Sites\mcu-saga`
-- **Ambiente Atual:** Preparado localmente (Git inicializado na branch `main` + build validado + preview em `http://127.0.0.1:4180/`).
-- **Destino de Publicação Planejado:** GitHub (conta `Felipesv1`) + Vercel (Next.js App Router com ISR + Cron diário).
-- **Status do Deploy Remoto:** Pendente de autenticação/criação do repositório remoto no GitHub e importação na Vercel (as CLIs `gh` e `vercel` não estão instaladas localmente; nenhum dado foi publicado ainda).
+- **Repositório GitHub:** `https://github.com/Felipesv1/arquivo-mcu` (branch `main`, commit publicado `c68ff6f`)
+- **URL em Produção (Verificada HTTP 200):** `https://arquivo-mcu.vercel.app/`
+- **Status da Auditoria em Produção (2026-12-15):**
+  - Rotas verificadas `HTTP 200`: `/`, `/linha-do-tempo-mcu`, `/personagens`, `/proximos-lancamentos`, `/sitemap.xml` (63 URLs), `/robots.txt`, `/llms.txt`, `/api/mcu-live`.
+  - APIs ativas em produção: `WhenIsNextMCU` (`true`), `TVMaze` (`true`), `YouTube @marvel RSS` (`true`).
+  - **Pendências na Vercel para 100% SEO + HD:** cadastrar `NEXT_PUBLIC_SITE_URL=https://arquivo-mcu.vercel.app` e `TMDB_API_KEY` nas Environment Variables da Vercel e fazer Redeploy.
 
 ## Variáveis de Ambiente (`.env.example`)
 > Nunca faça commit de `.env.local` nem de chaves reais (já bloqueado no `.gitignore`).
