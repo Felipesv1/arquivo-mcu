@@ -1,0 +1,19 @@
+name: Sincronização Diária da Saga MCU
+
+on:
+  schedule:
+    - cron: "0 11 * * *" # Todo dia às 08h00 (Brasília / UTC-3)
+  workflow_dispatch:
+
+jobs:
+  revalidate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Revalidar cache ISR, sitemap e llms.txt
+        run: |
+          if [ -n "${{ secrets.SITE_URL }}" ]; then
+            curl -fsS -X POST "${{ secrets.SITE_URL }}/api/cron/refresh" \
+              -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}"
+          else
+            echo "Configure SITE_URL e CRON_SECRET nos Secrets do GitHub para ativar a revalidação automática."
+          fi

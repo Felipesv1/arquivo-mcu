@@ -1,0 +1,114 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-obsidian: #06070a;
+  --bg-surface: #0d1017;
+  --bg-elevated: #141926;
+  --marvel-red: #e62429;
+  --cosmic-gold: #f5c451;
+  --quantum-blue: #38bdf8;
+  --multiverse-violet: #8b5cf6;
+  --text-primary: #f8fafc;
+  --text-muted: #94a3b8;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--bg-obsidian);
+    color: var(--text-primary);
+  }
+
+  body {
+    background-color: var(--bg-obsidian);
+    color: var(--text-primary);
+    font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+.font-cinema {
+  font-family: var(--font-bebas), Impact, sans-serif;
+  letter-spacing: 0.04em;
+}
+
+/* Grão de filme IMAX sutil */
+.film-grain {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  opacity: 0.032;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.7) 0.5px, transparent 0.5px);
+  background-size: 4px 4px;
+}
+
+/* Efeito flip-book de quadrinhos na cortina cinematográfica */
+@keyframes flipbookFlash {
+  0% {
+    background-position: 0% 50%;
+    filter: saturate(1.1) contrast(1.08);
+  }
+  25% {
+    background-position: 35% 40%;
+    filter: saturate(1.3) contrast(1.15);
+  }
+  50% {
+    background-position: 70% 60%;
+    filter: saturate(1.15) contrast(1.12);
+  }
+  75% {
+    background-position: 100% 35%;
+    filter: saturate(1.35) contrast(1.18);
+  }
+  100% {
+    background-position: 0% 50%;
+    filter: saturate(1.1) contrast(1.08);
+  }
+}
+
+.comic-flipbook-bg {
+  background: linear-gradient(
+    115deg,
+    #1c0507 0%,
+    #7f1d1d 18%,
+    #0b1120 35%,
+    #e62429 50%,
+    #1e1b4b 68%,
+    #991b1b 84%,
+    #06070a 100%
+  );
+  background-size: 360% 360%;
+  animation: flipbookFlash 9s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .comic-flipbook-bg {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Scrollbar cinematográfica */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #06070a;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #272c3a;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #e62429;
+}

@@ -1,0 +1,360 @@
+import Link from "next/link";
+import { ArrowRight, BookOpen, CalendarClock, Film, Sparkles, Users, Youtube } from "lucide-react";
+import { MarvelCinemaIntro } from "@/components/MarvelCinemaIntro";
+import { CountdownBanner } from "@/components/CountdownBanner";
+import { WorkPosterCard } from "@/components/WorkPosterCard";
+import { JsonLd } from "@/components/JsonLd";
+import { SAGAS } from "@/data/sagas";
+import { MCU_CHARACTERS } from "@/data/characters";
+import { MCU_FAQ } from "@/data/faq";
+import { getNextMajorPremiere, getWorksByReleaseOrder, SITE_META } from "@/data/mcu-index";
+import { getLiveMcuCatalog, getOfficialMarvelVideos } from "@/lib/mcu-live";
+
+export const revalidate = 3600;
+
+export default async function HomePage() {
+  const [{ works, lastUpdated, tmdbActive, nextMcuApiActive, tvMazeActive }, officialVideosData] = await Promise.all([
+    getLiveMcuCatalog(),
+    getOfficialMarvelVideos(4),
+  ]);
+
+  const nextPremiere = getNextMajorPremiere(works);
+  const phase6Works = works.filter((w) => w.phase >= 6);
+  const iconicWorks = getWorksByReleaseOrder(works).filter((w) =>
+    [
+      "homem-de-ferro-2008",
+      "os-vingadores-2012",
+      "vingadores-guerra-infinita-2018",
+      "vingadores-ultimato-2019",
+      "loki-serie",
+      "deadpool-e-wolverine-2024",
+    ].includes(w.slug)
+  );
+
+  const formattedUpdate = new Intl.DateTimeFormat("pt-BR", {
+    day: "2-digit",
+    month: "long",
+    year: "numeric",
+  }).format(new Date(lastUpdated));
+
+  const homeSchemas = [
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      name: SITE_META.name,
+      url: SITE_META.siteUrl,
+      inLanguage: "pt-BR",
+      description: SITE_META.description,
+      potentialAction: {
+        "@type": "SearchAction",
+        target: `${SITE_META.siteUrl}/linha-do-tempo-mcu?q={search_term_string}`,
+        "query-input": "required name=search_term_string",
+      },
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "VideoObject",
+      name: "Abertura Oficial Marvel Studios — Arquivo MCU",
+      description: "Vinheta oficial de abertura cinematográfica da Marvel Studios incorporada do YouTube.",
+      thumbnailUrl: `https://i.ytimg.com/vi/${SITE_META.officialIntroYoutubeId}/hqdefault.jpg`,
+      uploadDate: "2016-07-23T00:00:00Z",
+      embedUrl: `https://www.youtube.com/embed/${SITE_META.officialIntroYoutubeId}`,
+      contentUrl: `https://www.youtube.com/watch?v=${SITE_META.officialIntroYoutubeId}`,
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: MCU_FAQ.map((item) => ({
+        "@type": "Question",
+        name: item.question,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: item.answer,
+        },
+      })),
+    },
+  ];
+
+  return (
+    <>
+      <JsonLd data={homeSchemas} />
+
+      {/* 1. ABERTURA CINEMATOGRÁFICA OFICIAL (YOUTUBE) */}
+      <MarvelCinemaIntro />
+
+      <div className="mx-auto max-w-7xl space-y-24 px-4 py-16 sm:px-6 lg:px-8">
+        {/* Selo de atualização contínua (sinal forte para usuários, Google e IAs) */}
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-[#0D1017] px-5 py-3 text-xs text-slate-300">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-300">
+              <span className="h-2 w-2 rounded-full bg-emerald-400" />
+              Portal Sempre Atualizado
+            </span>
+            <span className="text-slate-500">•</span>
+            <span>Última verificação: {formattedUpdate}</span>
+            <span className="text-slate-500">•</span>
+            <span>
+              {works.length} capítulos catalogados • {MCU_CHARACTERS.length} dossiês de personagens
+            </span>
+          </div>
+          <span className="text-[11px] text-slate-400">
+            APIs Conectadas:{" "}
+            <strong className={nextMcuApiActive ? "text-emerald-300" : "text-slate-400"}>
+              NextMCU {nextMcuApiActive ? "● Ao Vivo" : "Cache"}
+            </strong>{" "}
+            •{" "}
+            <strong className={tvMazeActive ? "text-emerald-300" : "text-slate-400"}>
+              TVMaze {tvMazeActive ? "● Ao Vivo" : "Cache"}
+            </strong>{" "}
+            •{" "}
+            <strong className={officialVideosData.isLive ? "text-emerald-300" : "text-slate-400"}>
+              @marvel {officialVideosData.isLive ? "● Ao Vivo" : "Cache"}
+            </strong>{" "}
+            • TMDB {tmdbActive ? "● Ativo" : "(Pronto para chave)"}
+          </span>
+        </div>
+
+        {/* 2. CONTAGEM REGRESSIVA DO PRÓXIMO GRANDE CAPÍTULO */}
+        <CountdownBanner premiere={nextPremiere} isLiveApi={nextMcuApiActive} />
+
+        {/* 3. GUIA "ENTENDA TODA A SAGA MCU EM 5 MINUTOS" (Otimizado para Humanos + Google + IAs) */}
+        <section aria-labelledby="guia-5-min">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+              <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.24em] text-[#F5C451]">
+                <BookOpen className="h-4 w-4" />
+                Comece por Aqui • Resumo Definitivo
+              </p>
+              <h2 id="guia-5-min" className="mt-2 font-cinema text-4xl text-white sm:text-6xl">
+                ENTENDA TODA A SAGA MCU EM 5 MINUTOS
+              </h2>
+            </div>
+            <Link
+              href="/linha-do-tempo-mcu"
+              className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#F5C451] hover:text-white"
+            >
+              Abrir Linha do Tempo Completa
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+
+          <div className="mt-8 grid gap-6 lg:grid-cols-3">
+            {SAGAS.map((saga) => (
+              <article
+                key={saga.id}
+                className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#0D1017] p-6"
+              >
+                <div
+                  className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${saga.glowClass}`}
+                  aria-hidden="true"
+                />
+                <div className="relative z-10">
+                  <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-widest">
+                    <span style={{ color: saga.accentColor }}>Fases {saga.phases.join(", ")}</span>
+                    <span className="text-slate-400">{saga.years}</span>
+                  </div>
+                  <h3 className="mt-2 font-cinema text-3xl text-white">{saga.name}</h3>
+                  <p className="mt-1 text-xs italic text-slate-300">&ldquo;{saga.tagline}&rdquo;</p>
+                  <p className="mt-4 text-sm leading-relaxed text-slate-300">{saga.summary}</p>
+
+                  <ul className="mt-5 space-y-2 border-t border-white/10 pt-4 text-xs text-slate-300">
+                    {saga.keyTurningPoints.map((pt) => (
+                      <li key={pt} className="flex items-start gap-2">
+                        <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0" style={{ color: saga.accentColor }} />
+                        <span>{pt}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        {/* 4. PRÓXIMOS CAPÍTULOS & FASE 6 EM DESTAQUE */}
+        <section aria-labelledby="fase-6-heading">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+              <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.24em] text-[#E62429]">
+                <CalendarClock className="h-4 w-4" />
+                Fase 6 e Horizonte Fase 7
+              </p>
+              <h2 id="fase-6-heading" className="mt-2 font-cinema text-4xl text-white sm:text-6xl">
+                CAPÍTULOS ATUAIS E PRÓXIMOS LANÇAMENTOS
+              </h2>
+            </div>
+            <Link
+              href="/proximos-lancamentos"
+              className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-300 hover:text-white"
+            >
+              Ver Radar Completo
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+
+          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {phase6Works.map((work) => (
+              <WorkPosterCard
+                key={work.slug}
+                work={work}
+                orderBadge={`#${String(work.releaseOrder).padStart(2, "0")}`}
+              />
+            ))}
+          </div>
+        </section>
+
+        {/* 5. MARCOS HISTÓRICOS DA SAGA */}
+        <section aria-labelledby="marcos-heading">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+              <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.24em] text-sky-400">
+                <Film className="h-4 w-4" />
+                Pilares Essenciais
+              </p>
+              <h2 id="marcos-heading" className="mt-2 font-cinema text-4xl text-white sm:text-6xl">
+                OBRAS QUE DEFINIRAM O UNIVERSO MARVEL
+              </h2>
+            </div>
+            <Link
+              href="/linha-do-tempo-mcu"
+              className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#F5C451] hover:text-white"
+            >
+              Ver Todos os {works.length} Títulos
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+
+          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {iconicWorks.map((work) => (
+              <WorkPosterCard
+                key={work.slug}
+                work={work}
+                orderBadge={`#${String(work.chronologicalOrder).padStart(2, "0")}`}
+              />
+            ))}
+          </div>
+        </section>
+
+        {/* 6. ENCICLOPÉDIA DE PERSONAGENS */}
+        <section aria-labelledby="personagens-heading">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+              <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.24em] text-violet-400">
+                <Users className="h-4 w-4" />
+                Heróis, Vilões e Variantes
+              </p>
+              <h2 id="personagens-heading" className="mt-2 font-cinema text-4xl text-white sm:text-6xl">
+                PERSONAGENS-CHAVE DA SAGA
+              </h2>
+            </div>
+            <Link
+              href="/personagens"
+              className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-violet-300 hover:text-white"
+            >
+              Abrir Todos os Personagens
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+
+          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {MCU_CHARACTERS.slice(0, 8).map((char) => (
+              <Link
+                key={char.slug}
+                href={`/personagens/${char.slug}`}
+                className="group relative overflow-hidden rounded-2xl border border-white/10 bg-[#0D1017] p-5 transition hover:-translate-y-1 hover:border-white/25"
+              >
+                <div
+                  className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full opacity-25 blur-2xl transition group-hover:opacity-45"
+                  style={{ backgroundColor: char.accentColor }}
+                />
+                <span className="rounded-full border border-white/15 bg-black/50 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-300">
+                  {char.alignment} • {char.status}
+                </span>
+                <h3 className="mt-3 font-cinema text-3xl text-white group-hover:text-[#F5C451]">{char.alias}</h3>
+                <p className="text-xs font-medium text-slate-400">
+                  {char.name} ({char.actor})
+                </p>
+                <p className="mt-3 line-clamp-3 text-xs leading-relaxed text-slate-300">{char.summary60s}</p>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        {/* 7. FEED AO VIVO DO CANAL OFICIAL MARVEL ENTERTAINMENT (@marvel) */}
+        <section aria-labelledby="feed-marvel-heading">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+              <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.24em] text-[#E62429]">
+                <Youtube className="h-4 w-4" />
+                Direto do Canal Oficial @marvel
+              </p>
+              <h2 id="feed-marvel-heading" className="mt-2 font-cinema text-4xl text-white sm:text-6xl">
+                ÚLTIMOS VÍDEOS E TRAILERS OFICIAIS
+              </h2>
+            </div>
+            <a
+              href={SITE_META.officialMarvelChannelUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-red-300 hover:text-white"
+            >
+              Abrir @marvel no YouTube
+              <ArrowRight className="h-4 w-4" />
+            </a>
+          </div>
+
+          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {officialVideosData.videos.map((video) => (
+              <a
+                key={video.id}
+                href={video.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group overflow-hidden rounded-2xl border border-white/10 bg-[#0D1017] transition hover:-translate-y-1 hover:border-[#E62429]/50"
+              >
+                <div className="relative aspect-video w-full overflow-hidden bg-black">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={video.thumbnail}
+                    alt={video.title}
+                    className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                    loading="lazy"
+                  />
+                  <span className="absolute bottom-2 right-2 rounded bg-black/80 px-2 py-0.5 text-[10px] font-bold text-white">
+                    {video.publishedAt}
+                  </span>
+                </div>
+                <div className="p-4">
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-[#E62429]">
+                    {video.channelName}
+                  </p>
+                  <h3 className="mt-1 line-clamp-2 text-sm font-semibold text-white group-hover:text-[#F5C451]">
+                    {video.title}
+                  </h3>
+                </div>
+              </a>
+            ))}
+          </div>
+        </section>
+
+        {/* 8. FAQ ESTRUTURADO (Google Featured Snippets + Respostas para IAs) */}
+        <section aria-labelledby="faq-heading" className="rounded-3xl border border-white/10 bg-[#0D1017] p-6 sm:p-10">
+          <p className="text-xs font-bold uppercase tracking-[0.24em] text-[#F5C451]">
+            Perguntas Frequentes • Guia Rápido
+          </p>
+          <h2 id="faq-heading" className="mt-2 font-cinema text-4xl text-white sm:text-5xl">
+            DÚVIDAS ESSENCIAIS SOBRE A SAGA MARVEL
+          </h2>
+          <div className="mt-6 grid gap-5 md:grid-cols-2">
+            {MCU_FAQ.map((item) => (
+              <div key={item.question} className="rounded-2xl border border-white/10 bg-black/35 p-5">
+                <h3 className="text-base font-bold text-white">{item.question}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-300">{item.answer}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      </div>
+    </>
+  );
+}
