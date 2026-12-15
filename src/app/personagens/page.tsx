@@ -3,6 +3,7 @@ import Link from "next/link";
 import { MCU_CHARACTERS } from "@/data/characters";
 import { SITE_META } from "@/data/mcu-index";
 import { JsonLd } from "@/components/JsonLd";
+import { CinematicReveal } from "@/components/CinematicReveal";
 
 export const metadata: Metadata = {
   title: "Enciclopédia de Personagens do MCU — Heróis, Vilões e Variantes",
@@ -62,12 +63,16 @@ export default function CharactersPage() {
         </header>
 
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {MCU_CHARACTERS.map((char) => (
-            <Link
+          {MCU_CHARACTERS.map((char, idx) => (
+            <CinematicReveal
               key={char.slug}
-              href={`/personagens/${char.slug}`}
-              className="group relative flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-[#0D1017] transition duration-300 hover:-translate-y-1.5 hover:border-white/30 hover:shadow-[0_24px_60px_rgba(0,0,0,0.8)]"
+              variant={char.slug === "wolverine" || char.slug === "deadpool" ? "claw-slash" : "fade-up"}
+              delayMs={(idx % 4) * 70}
             >
+              <Link
+                href={`/personagens/${char.slug}`}
+                className="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-white/10 bg-[#0D1017] transition duration-300 hover:-translate-y-1.5 hover:border-white/30 hover:shadow-[0_24px_60px_rgba(0,0,0,0.8)]"
+              >
               {/* Imagem Cinematográfica do Personagem */}
               <div className="relative aspect-[3/4] w-full overflow-hidden bg-black">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -116,7 +121,8 @@ export default function CharactersPage() {
                   <span className="font-bold uppercase tracking-wider text-[#F5C451]">Abrir ficha →</span>
                 </div>
               </div>
-            </Link>
+              </Link>
+            </CinematicReveal>
           ))}
         </div>
       </div>

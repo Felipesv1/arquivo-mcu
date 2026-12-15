@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import type { McuWork, SagaId, WorkFormat } from "@/types/mcu";
 import { PHASE_LABELS } from "@/data/sagas";
+import { CinematicReveal } from "./CinematicReveal";
 
 interface TimelineInteractiveProps {
   works: McuWork[];
@@ -214,13 +215,22 @@ export function TimelineInteractive({ works }: TimelineInteractiveProps) {
                 {String(numberDisplay).padStart(2, "0")}
               </div>
 
-              <article
-                className={`rounded-2xl border p-5 transition ${
-                  watched
-                    ? "border-emerald-500/35 bg-emerald-950/15"
-                    : "border-white/10 bg-[#0D1017] hover:border-white/25"
-                }`}
+              <CinematicReveal
+                variant={
+                  work.slug.includes("wolverine") || work.slug.includes("x-men")
+                    ? "claw-slash"
+                    : work.saga === "multiverso"
+                      ? "multiverse"
+                      : "fade-up"
+                }
               >
+                <article
+                  className={`rounded-2xl border p-5 transition ${
+                    watched
+                      ? "border-emerald-500/35 bg-emerald-950/15"
+                      : "border-white/10 bg-[#0D1017] hover:border-white/25"
+                  }`}
+                >
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
                   <div className="space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold uppercase tracking-wider">
@@ -296,7 +306,8 @@ export function TimelineInteractive({ works }: TimelineInteractiveProps) {
                     Abrir Resumo Completo #{idx + 1} →
                   </Link>
                 </div>
-              </article>
+                </article>
+              </CinematicReveal>
             </li>
           );
         })}
