@@ -267,11 +267,20 @@ body::after {
   }
   .cine-moment,
   .cine-moment--left,
-  .cine-moment--right {
-    left: 20px;
-    right: 20px;
-    width: calc(100% - 40px);
-    top: 46%;
+  .cine-moment--right,
+  .cine-moment--center {
+    left: 50%;
+    right: auto;
+    top: 48%;
+    width: calc(100% - 32px);
+    max-width: 540px;
+    transform: translate3d(-50%, calc(-50% + 22px), 0);
+  }
+  .cine-moment.cine-moment--active,
+  .cine-moment--left.cine-moment--active,
+  .cine-moment--right.cine-moment--active,
+  .cine-moment--center.cine-moment--active {
+    transform: translate3d(-50%, -50%, 0);
   }
 }
 
