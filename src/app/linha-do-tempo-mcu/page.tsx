@@ -28,6 +28,16 @@ const TIMELINE_CHAPTERS: ScrollChapter[] = [
 export default async function TimelinePage() {
   const { works } = await getLiveMcuCatalog();
   const chronological = getWorksByChronologicalOrder(works);
+  const timelineWorks = works.map(
+    ({
+      fullStory: _fs,
+      postCredits: _pc,
+      characterSlugs: _cs,
+      watchBeforeSlugs: _wb,
+      watchAfterSlugs: _wa,
+      ...slim
+    }) => slim
+  );
 
   const schemas = [
     {
@@ -115,7 +125,7 @@ export default async function TimelinePage() {
       </section>
 
       <section id="linha-interativa" className="relative z-10 mx-auto max-w-[1260px] px-5 pb-16 sm:px-8">
-        <TimelineInteractive works={works} />
+        <TimelineInteractive works={timelineWorks} />
       </section>
 
       {/* TABELA RÁPIDA DE REFERÊNCIA */}

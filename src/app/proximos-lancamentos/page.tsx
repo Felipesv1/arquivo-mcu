@@ -32,7 +32,16 @@ export default async function UpcomingPage() {
     getOfficialMarvelVideos(6),
   ]);
 
-  const nextPremiere = getNextMajorPremiere(works);
+  const nextPremiereFull = getNextMajorPremiere(works);
+  const nextPremiere = {
+    slug: nextPremiereFull.slug,
+    title: nextPremiereFull.title,
+    phase: nextPremiereFull.phase,
+    displayDate: nextPremiereFull.displayDate,
+    releaseDate: nextPremiereFull.releaseDate,
+    summary60s: nextPremiereFull.summary60s,
+    livePosterUrl: nextPremiereFull.livePosterUrl,
+  };
   const upcoming = getUpcomingWorks(works);
 
   const schemas = [

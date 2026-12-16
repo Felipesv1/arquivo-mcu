@@ -331,7 +331,7 @@ export function MarvelCinemaIntro() {
           fill
           priority
           sizes="100vw"
-          quality={68}
+          quality={58}
           aria-hidden="true"
           className="pointer-events-none object-cover opacity-45"
         />

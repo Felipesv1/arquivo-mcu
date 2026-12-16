@@ -26,8 +26,13 @@ import type { McuWork, SagaId, WorkFormat } from "@/types/mcu";
 import { PHASE_LABELS } from "@/data/sagas";
 import { SpeakButton } from "./SpeakButton";
 
+export type TimelineWork = Omit<
+  McuWork,
+  "fullStory" | "postCredits" | "characterSlugs" | "watchBeforeSlugs" | "watchAfterSlugs"
+>;
+
 interface TimelineInteractiveProps {
-  works: McuWork[];
+  works: TimelineWork[];
 }
 
 export function TimelineInteractive({ works }: TimelineInteractiveProps) {
@@ -133,7 +138,7 @@ export function TimelineInteractive({ works }: TimelineInteractiveProps) {
     }
   };
 
-  const handleSelectWork = (work: McuWork, toggleIfSame = true) => {
+  const handleSelectWork = (work: TimelineWork, toggleIfSame = true) => {
     if (toggleIfSame && selectedSlug === work.slug) {
       setSelectedSlug(null);
       setAnnouncement(`Informações de ${work.title} ocultadas.`);

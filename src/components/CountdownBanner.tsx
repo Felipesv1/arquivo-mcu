@@ -6,8 +6,13 @@ import Link from "next/link";
 import { ArrowRight, CalendarClock } from "lucide-react";
 import type { McuWork } from "@/types/mcu";
 
+export type CountdownPremiere = Pick<
+  McuWork,
+  "slug" | "title" | "phase" | "displayDate" | "releaseDate" | "summary60s" | "livePosterUrl"
+>;
+
 interface CountdownBannerProps {
-  premiere: McuWork;
+  premiere: CountdownPremiere;
   isLiveApi?: boolean;
 }
 

@@ -33,7 +33,16 @@ export default async function HomePage() {
     getOfficialMarvelVideos(4),
   ]);
 
-  const nextPremiere = getNextMajorPremiere(works);
+  const nextPremiereFull = getNextMajorPremiere(works);
+  const nextPremiere = {
+    slug: nextPremiereFull.slug,
+    title: nextPremiereFull.title,
+    phase: nextPremiereFull.phase,
+    displayDate: nextPremiereFull.displayDate,
+    releaseDate: nextPremiereFull.releaseDate,
+    summary60s: nextPremiereFull.summary60s,
+    livePosterUrl: nextPremiereFull.livePosterUrl,
+  };
   const phase6Works = works.filter((w) => w.phase >= 6);
   const sagaInfinito = SAGAS[0];
   const sagaMultiverso = SAGAS[1];

@@ -1,10 +1,15 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Accessibility, Menu, Search, X } from "lucide-react";
-import { GlobalSearchModal } from "./GlobalSearchModal";
+
+const GlobalSearchModal = dynamic(
+  () => import("./GlobalSearchModal").then((m) => m.GlobalSearchModal),
+  { ssr: false }
+);
 
 const NAV_LINKS = [
   { href: "/", label: "Abertura" },
@@ -138,7 +143,7 @@ export function Navbar() {
         )}
       </header>
 
-      <GlobalSearchModal open={searchOpen} onClose={() => setSearchOpen(false)} />
+      {searchOpen && <GlobalSearchModal open={searchOpen} onClose={() => setSearchOpen(false)} />}
     </>
   );
 }
