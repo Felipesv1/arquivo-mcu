@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Youtube } from "lucide-react";
 import { MarvelCinemaIntro } from "@/components/MarvelCinemaIntro";
@@ -145,10 +146,15 @@ export default async function HomePage() {
           Arte oficial HD sangrada à direita sem bordas, painel editorial à esquerda
          ===================================================================== */}
       <section id="capitulo-01" className="cine-chapter">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <Image
           src="https://image.tmdb.org/t/p/w1280/mDfJG3LC3Dqb67AZ52x3Z0jU0uB.jpg"
           alt=""
+          width={1280}
+          height={720}
+          sizes="(max-width: 860px) 100vw, 68vw"
+          quality={65}
+          loading="lazy"
+          aria-hidden="true"
           data-parallax="60"
           className="cine-art cine-art--right"
         />
@@ -198,10 +204,15 @@ export default async function HomePage() {
           Arte oficial HD sangrada à esquerda sem bordas, painel editorial à direita
          ===================================================================== */}
       <section id="capitulo-02" className="cine-chapter">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <Image
           src="https://image.tmdb.org/t/p/w1280/q3jHCb4dMfYF6ojikKuHd6LscxC.jpg"
           alt=""
+          width={1280}
+          height={720}
+          sizes="(max-width: 860px) 100vw, 68vw"
+          quality={65}
+          loading="lazy"
+          aria-hidden="true"
           data-parallax="64"
           className="cine-art cine-art--left"
         />
@@ -266,10 +277,15 @@ export default async function HomePage() {
           Arte cósmica dissolvida ao fundo (radial mask), cartões editoriais por cima
          ===================================================================== */}
       <section id="capitulo-04" className="cine-chapter">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <Image
           src="https://image.tmdb.org/t/p/w1280/s94NjfKkcSczZ1FembwmQZwsuwY.jpg"
           alt=""
+          width={1280}
+          height={720}
+          sizes="100vw"
+          quality={62}
+          loading="lazy"
+          aria-hidden="true"
           data-parallax="48"
           className="cine-art cine-art--bg"
         />
@@ -278,7 +294,7 @@ export default async function HomePage() {
           <CinematicReveal variant="fade-up">
             <div className="cine-panel flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
               <div className="max-w-2xl">
-                <span className="block text-xs font-semibold uppercase tracking-[0.3em] text-[#E62429]">
+                <span className="block text-xs font-semibold uppercase tracking-[0.3em] text-[#FF5A5F]">
                   04 · Calendário da Fase 6 & Fase 7
                 </span>
                 <h2 className="mt-3 font-editorial text-3xl leading-[1.08] text-[#F4F0E8] sm:text-5xl">
@@ -316,10 +332,15 @@ export default async function HomePage() {
           CAPÍTULO 05 — OS ROSTOS DA SAGA (Retratos Full-Bleed sem caixas pesadas)
          ===================================================================== */}
       <section id="capitulo-05" className="cine-chapter">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <Image
           src="https://image.tmdb.org/t/p/w1280/cKvDv2LpwVEqbdXWoQl4XgGN6le.jpg"
           alt=""
+          width={1280}
+          height={720}
+          sizes="100vw"
+          quality={62}
+          loading="lazy"
+          aria-hidden="true"
           data-parallax="45"
           className="cine-art cine-art--bg"
         />
@@ -356,12 +377,13 @@ export default async function HomePage() {
                   href={`/personagens/${char.slug}`}
                   className="group relative block aspect-[3/4] overflow-hidden rounded-[22px] border border-white/10 bg-[#0A0A0E] shadow-2xl transition duration-500 hover:-translate-y-2 hover:border-[#D9B26F]/55"
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
+                  <Image
                     src={char.posterUrl}
                     alt={`Imagem oficial de ${char.alias}`}
-                    className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
-                    loading="lazy"
+                    fill
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                    quality={70}
+                    className="object-cover transition duration-700 group-hover:scale-105"
                   />
                   <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070709] via-[#070709]/35 to-black/20" />
 
@@ -380,14 +402,19 @@ export default async function HomePage() {
                         <h3 className="mt-1 font-cinema text-3xl leading-none text-white group-hover:text-[#D9B26F]">
                           {char.alias}
                         </h3>
-                        <p className="mt-1 text-xs text-[#D2CCC2]">{char.actor}</p>
+                        {char.name.toLowerCase() !== char.alias.toLowerCase() && (
+                          <p className="mt-0.5 text-xs font-medium text-[#F4F0E8]">{char.name}</p>
+                        )}
+                        <p className="mt-0.5 text-[11px] text-[#D2CCC2]">{char.actor}</p>
                       </div>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
+                      <Image
                         src={char.actorPhotoUrl}
-                        alt={char.actor}
+                        alt=""
+                        width={40}
+                        height={40}
+                        quality={70}
+                        aria-hidden="true"
                         className="h-10 w-10 shrink-0 rounded-full object-cover object-top ring-2 ring-white/30"
-                        loading="lazy"
                       />
                     </div>
                   </div>
@@ -402,10 +429,15 @@ export default async function HomePage() {
           CAPÍTULO 06 — DIRETO DO CANAL OFICIAL @MARVEL + FAQ ESTRUTURADO
          ===================================================================== */}
       <section id="capitulo-06" className="cine-chapter">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <Image
           src="https://image.tmdb.org/t/p/w1280/dWqNVcZ0NOK9MCNdI6qHTcuSzZ3.jpg"
           alt=""
+          width={1280}
+          height={720}
+          sizes="100vw"
+          quality={62}
+          loading="lazy"
+          aria-hidden="true"
           data-parallax="42"
           className="cine-art cine-art--bg"
         />
@@ -416,7 +448,7 @@ export default async function HomePage() {
             <CinematicReveal variant="fade-up">
               <div className="cine-panel flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
                 <div>
-                  <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.3em] text-[#E62429]">
+                  <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.3em] text-[#FF5A5F]">
                     <Youtube className="h-4 w-4" />
                     06 · Transmissão Oficial @marvel Ao Vivo
                   </span>
@@ -446,19 +478,20 @@ export default async function HomePage() {
                     className="group block h-full overflow-hidden rounded-[20px] border border-white/10 bg-[#0E0E13]/85 backdrop-blur-md transition duration-500 hover:-translate-y-1.5 hover:border-[#E62429]/55"
                   >
                     <div className="relative aspect-video w-full overflow-hidden bg-black">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
+                      <Image
                         src={video.thumbnail}
                         alt={video.title}
-                        className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
-                        loading="lazy"
+                        fill
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                        quality={70}
+                        className="object-cover transition duration-700 group-hover:scale-105"
                       />
                       <span className="absolute bottom-2 right-2 rounded bg-black/80 px-2 py-0.5 text-[10px] font-semibold text-white">
                         {video.publishedAt}
                       </span>
                     </div>
                     <div className="p-4">
-                      <p className="text-[10px] font-bold uppercase tracking-widest text-[#E62429]">
+                      <p className="text-[10px] font-bold uppercase tracking-widest text-[#FF5A5F]">
                         {video.channelName}
                       </p>
                       <h3 className="mt-1 line-clamp-2 text-sm font-semibold text-[#F4F0E8] group-hover:text-[#D9B26F]">

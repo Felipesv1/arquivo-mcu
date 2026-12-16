@@ -37,28 +37,15 @@
   }
 }
 
-/* Grão de película 70mm real em SVG (tira o aspecto "liso de IA") */
+/* Grão de película 70mm real em SVG estático (sem repintura contínua de CPU/GPU) */
 body::after {
   content: "";
   position: fixed;
-  inset: -50%;
+  inset: 0;
   z-index: 80;
   pointer-events: none;
-  opacity: 0.055;
+  opacity: 0.045;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  animation: grao70mm 1s steps(4) infinite;
-}
-
-@keyframes grao70mm {
-  25% {
-    transform: translate(-3%, 2%);
-  }
-  50% {
-    transform: translate(2%, -3%);
-  }
-  75% {
-    transform: translate(-2%, -1%);
-  }
 }
 
 .font-cinema {
@@ -105,40 +92,53 @@ body::after {
 
 .cine-moment {
   position: absolute;
-  inset: auto var(--gutter) 11vh;
-  max-width: 650px;
+  top: 50%;
+  left: 20px;
+  right: 20px;
+  width: min(640px, calc(100% - 40px));
   opacity: 0;
-  transform: translate3d(0, 28px, 0);
+  transform: translate3d(0, calc(-50% + 26px), 0);
   filter: blur(7px);
   transition:
-    opacity 0.72s var(--ease),
-    transform 0.92s var(--ease),
-    filter 0.72s var(--ease);
+    opacity 0.68s var(--ease),
+    transform 0.85s var(--ease),
+    filter 0.68s var(--ease);
   pointer-events: none;
+}
+
+@media (min-width: 640px) {
+  .cine-moment {
+    left: 32px;
+    right: 32px;
+    width: min(640px, calc(100% - 64px));
+  }
 }
 
 .cine-moment--active {
   opacity: 1;
-  transform: translate3d(0, 0, 0);
+  transform: translate3d(0, -50%, 0);
   filter: blur(0px);
   pointer-events: auto;
 }
 
+.cine-moment--left {
+  right: auto;
+}
+
 .cine-moment--right {
   left: auto;
-  right: var(--gutter);
 }
 
 .cine-moment--center {
   left: 50%;
   right: auto;
-  width: min(720px, calc(100% - 2 * var(--gutter)));
+  width: min(720px, calc(100% - 40px));
   text-align: center;
-  transform: translate3d(-50%, 28px, 0);
+  transform: translate3d(-50%, calc(-50% + 26px), 0);
 }
 
 .cine-moment--center.cine-moment--active {
-  transform: translate3d(-50%, 0, 0);
+  transform: translate3d(-50%, -50%, 0);
 }
 
 .cine-scroll-cue {
@@ -266,10 +266,12 @@ body::after {
     mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 58%, transparent);
   }
   .cine-moment,
+  .cine-moment--left,
   .cine-moment--right {
-    left: var(--gutter);
-    right: var(--gutter);
-    bottom: 9vh;
+    left: 20px;
+    right: 20px;
+    width: calc(100% - 40px);
+    top: 46%;
   }
 }
 
@@ -422,4 +424,149 @@ body::after {
 
 ::-webkit-scrollbar-thumb:hover {
   background: #e62429;
+}
+
+/* =========================================================================
+   ACESSIBILIDADE GLOBAL (WCAG 2.2 AA/AAA — Visão, Daltonismo, Dislexia, Movimento)
+   ========================================================================= */
+
+/* Foco visível universal para navegação por teclado */
+:focus-visible {
+  outline: 3px solid #facc15;
+  outline-offset: 3px;
+}
+
+/* Scrollbar horizontal visível e confortável na Linha do Tempo */
+.timeline-horizontal-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #d9b26f #0e0e13;
+}
+
+.timeline-horizontal-scroll::-webkit-scrollbar {
+  height: 9px;
+}
+
+.timeline-horizontal-scroll::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 999px;
+}
+
+.timeline-horizontal-scroll::-webkit-scrollbar-thumb {
+  background: linear-gradient(90deg, #e62429, #d9b26f, #38bdf8);
+  border-radius: 999px;
+}
+
+/* Alto Contraste WCAG AAA */
+html[data-a11y-contrast="high"] {
+  --fundo: #000000;
+  --fundo-2: #000000;
+  --texto: #ffffff;
+  --texto-suave: #f5f5f5;
+  --painel: #000000;
+  --linha: #facc15;
+}
+
+html[data-a11y-contrast="high"] body {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+}
+
+html[data-a11y-contrast="high"] body::after {
+  display: none !important;
+}
+
+html[data-a11y-contrast="high"] .cine-panel,
+html[data-a11y-contrast="high"] .cine-panel--glass {
+  background: #000000 !important;
+  border: 2px solid #facc15 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html[data-a11y-contrast="high"] .cine-art {
+  opacity: 0.14 !important;
+}
+
+html[data-a11y-contrast="high"] a {
+  color: #facc15;
+}
+
+/* Filtros SVG de Daltonismo aplicados ao escopo principal (mantendo a Central de Acessibilidade nítida) */
+html[data-a11y-colorblind="protanopia"] #a11y-filter-scope {
+  filter: url(#a11y-protanopia);
+}
+
+html[data-a11y-colorblind="deuteranopia"] #a11y-filter-scope {
+  filter: url(#a11y-deuteranopia);
+}
+
+html[data-a11y-colorblind="tritanopia"] #a11y-filter-scope {
+  filter: url(#a11y-tritanopia);
+}
+
+html[data-a11y-colorblind="achromatopsia"] #a11y-filter-scope {
+  filter: url(#a11y-achromatopsia);
+}
+
+/* Modo Dislexia & Leitura Clara */
+html[data-a11y-dyslexia="true"] body,
+html[data-a11y-dyslexia="true"] .font-editorial,
+html[data-a11y-dyslexia="true"] .font-cinema {
+  font-family: "Verdana", "Tahoma", "Arial", system-ui, sans-serif !important;
+  letter-spacing: 0.045em !important;
+  word-spacing: 0.12em !important;
+  line-height: 1.65 !important;
+  font-style: normal !important;
+}
+
+html[data-a11y-dyslexia="true"] body::after {
+  display: none !important;
+}
+
+/* Destaque de Links e Foco Ampliado */
+html[data-a11y-links="true"] a {
+  text-decoration: underline !important;
+  text-underline-offset: 4px !important;
+  text-decoration-thickness: 2px !important;
+}
+
+html[data-a11y-links="true"] :focus-visible {
+  outline: 4px solid #facc15 !important;
+  outline-offset: 4px !important;
+}
+
+/* Reduzir Movimento ativado manualmente pela Central de Acessibilidade */
+html[data-a11y-reduced-motion="true"] body::after,
+html[data-a11y-reduced-motion="true"] .cerebro-ring,
+html[data-a11y-reduced-motion="true"] .claw-slash-line,
+html[data-a11y-reduced-motion="true"] .conduit-pulse,
+html[data-a11y-reduced-motion="true"] .cine-scroll-cue span {
+  animation: none !important;
+}
+
+html[data-a11y-reduced-motion="true"] .cine-stage-wrap {
+  height: 100svh !important;
+}
+
+html[data-a11y-reduced-motion="true"] .cine-moment:first-of-type {
+  opacity: 1 !important;
+  transform: translate3d(0, -50%, 0) !important;
+  filter: none !important;
+  pointer-events: auto !important;
+}
+
+html[data-a11y-reduced-motion="true"] .cine-moment:not(:first-of-type),
+html[data-a11y-reduced-motion="true"] .cine-scroll-cue {
+  display: none !important;
+}
+
+html[data-a11y-reduced-motion="true"] .reveal-ready {
+  opacity: 1 !important;
+  transform: none !important;
+  filter: none !important;
+  transition: none !important;
+}
+
+html[data-a11y-reduced-motion="true"] {
+  scroll-behavior: auto !important;
 }

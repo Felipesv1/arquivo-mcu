@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Pause, Play, Radar, ShieldAlert } from "lucide-react";
 
@@ -85,11 +86,16 @@ export function XMenCerebroSection() {
   return (
     <section id="era-xmen" aria-labelledby="xmen-cerebro-heading" className="cine-chapter">
       {/* Fotografia cinematográfica sangrada à direita e fundida ao #070709 (sem borda!) */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
+      <Image
         key={active.backdropUrl}
         src={active.backdropUrl}
         alt=""
+        width={1280}
+        height={720}
+        sizes="(max-width: 860px) 100vw, 68vw"
+        quality={65}
+        loading="lazy"
+        aria-hidden="true"
         data-parallax="64"
         className="cine-art cine-art--right transition-opacity duration-700"
       />
@@ -158,18 +164,19 @@ export function XMenCerebroSection() {
           </p>
 
           {/* Seletor elegante em pílulas */}
-          <div className="mt-6 flex flex-wrap gap-2">
+          <div className="mt-6 flex flex-wrap gap-2" role="group" aria-label="Selecionar sinal mutante no Scanner Cérebro">
             {MUTANT_NODES.map((node, idx) => {
               const isSelected = idx === selectedIdx;
               return (
                 <button
                   key={node.id}
                   type="button"
+                  aria-pressed={isSelected}
                   onClick={() => handleSelect(idx)}
                   className={`rounded-full border px-4 py-2 text-xs font-semibold uppercase tracking-wider transition ${
                     isSelected
                       ? "border-[#FACC15] bg-[#FACC15] text-black shadow-[0_0_24px_rgba(250,204,21,0.4)]"
-                      : "border-white/15 bg-black/35 text-[#F4F0E8]/80 hover:border-[#FACC15]/50 hover:text-white"
+                      : "border-white/15 bg-black/35 text-[#F4F0E8]/85 hover:border-[#FACC15]/50 hover:text-white"
                   }`}
                 >
                   {node.codename}
@@ -179,17 +186,21 @@ export function XMenCerebroSection() {
           </div>
 
           {/* Ficha editorial limpa do mutante ativo */}
-          <div className="mt-7 grid items-center gap-5 border-t border-white/10 pt-6 sm:grid-cols-[130px_1fr]">
+          <div
+            aria-live="polite"
+            className="mt-7 grid items-center gap-5 border-t border-white/10 pt-6 sm:grid-cols-[130px_1fr]"
+          >
             <div
-              className="mx-auto w-32 overflow-hidden rounded-xl border bg-black shadow-2xl sm:w-full"
+              className="relative mx-auto aspect-[2/3] w-32 overflow-hidden rounded-xl border bg-black shadow-2xl sm:w-full"
               style={{ borderColor: `${active.accent}88` }}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              <Image
                 src={active.posterUrl}
                 alt={`Pôster de ${active.codename}`}
-                className="aspect-[2/3] w-full object-cover"
-                loading="lazy"
+                fill
+                sizes="150px"
+                quality={72}
+                className="object-cover"
               />
             </div>
 

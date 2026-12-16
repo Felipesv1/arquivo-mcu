@@ -125,7 +125,7 @@ export const MCU_CHARACTERS: McuCharacter[] = [
   {
     slug: "thor",
     name: "Thor Odinson",
-    alias: "Deus do Trovão",
+    alias: "Thor",
     actor: "Chris Hemsworth",
     affiliation: ["Vingadores", "Nova Asgard"],
     alignment: "Herói",
@@ -164,7 +164,7 @@ export const MCU_CHARACTERS: McuCharacter[] = [
   {
     slug: "loki",
     name: "Loki Laufeyson",
-    alias: "Deus da Trapaça → Deus das Histórias",
+    alias: "Loki",
     actor: "Tom Hiddleston",
     affiliation: ["Asgard", "Autoridade de Variância Temporal (AVT)"],
     alignment: "Anti-Herói",
@@ -318,7 +318,7 @@ export const MCU_CHARACTERS: McuCharacter[] = [
   },
   {
     slug: "visao",
-    name: "Visão / Visão Branco",
+    name: "Visão",
     alias: "Visão",
     actor: "Paul Bettany",
     affiliation: ["Vingadores"],
@@ -354,7 +354,7 @@ export const MCU_CHARACTERS: McuCharacter[] = [
   {
     slug: "hulk",
     name: "Bruce Banner",
-    alias: "Hulk / Professor Hulk",
+    alias: "Hulk",
     actor: "Mark Ruffalo / Edward Norton",
     affiliation: ["Vingadores (Fundador)"],
     alignment: "Herói",
@@ -423,7 +423,7 @@ export const MCU_CHARACTERS: McuCharacter[] = [
   {
     slug: "thanos",
     name: "Thanos",
-    alias: "O Titã Louco",
+    alias: "Thanos",
     actor: "Josh Brolin",
     affiliation: ["Ordem Negra"],
     alignment: "Vilão",
@@ -478,7 +478,7 @@ export const MCU_CHARACTERS: McuCharacter[] = [
   {
     slug: "wolverine",
     name: "James 'Logan' Howlett",
-    alias: "Wolverine (Variante Terra-10005)",
+    alias: "Wolverine",
     actor: "Hugh Jackman",
     affiliation: ["X-Men", "Terra-10005"],
     alignment: "Anti-Herói",

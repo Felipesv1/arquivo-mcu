@@ -8,6 +8,7 @@ import { getLiveMcuCatalog } from "@/lib/mcu-live";
 import { ParallaxEngine } from "@/components/ParallaxEngine";
 import { CinematicReveal } from "@/components/CinematicReveal";
 import { JsonLd } from "@/components/JsonLd";
+import { SpeakButton } from "@/components/SpeakButton";
 
 export const revalidate = 3600;
 
@@ -141,10 +142,17 @@ export default async function CharacterDetailPage({
                   </blockquote>
 
                   <div className="mt-6 rounded-2xl border border-[#D9B26F]/35 bg-black/55 p-5">
-                    <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-[#D9B26F]">
-                      <Sparkles className="h-4 w-4" />
-                      Resumo em 60 Segundos
-                    </p>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-[#D9B26F]">
+                        <Sparkles className="h-4 w-4" aria-hidden="true" />
+                        Resumo em 60 Segundos
+                      </p>
+                      <SpeakButton
+                        compact
+                        label="Ouvir dossiê"
+                        text={`${char.alias}, identidade ${char.name}, interpretado por ${char.actor}. ${char.summary60s}`}
+                      />
+                    </div>
                     <p className="mt-2 text-sm leading-relaxed text-[#F4F0E8] sm:text-base">{char.summary60s}</p>
                   </div>
                 </div>

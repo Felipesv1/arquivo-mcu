@@ -8,6 +8,7 @@ import { PostCreditsSection } from "@/components/PostCreditsSection";
 import { ParallaxEngine } from "@/components/ParallaxEngine";
 import { CinematicReveal } from "@/components/CinematicReveal";
 import { JsonLd } from "@/components/JsonLd";
+import { SpeakButton } from "@/components/SpeakButton";
 
 export const revalidate = 3600;
 
@@ -175,10 +176,17 @@ export default async function WorkDetailPage({
                   </div>
 
                   <div className="mt-7 rounded-2xl border border-[#D9B26F]/35 bg-black/50 p-5">
-                    <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-[#D9B26F]">
-                      <Sparkles className="h-4 w-4" />
-                      Resumo em 60 Segundos
-                    </p>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-[#D9B26F]">
+                        <Sparkles className="h-4 w-4" aria-hidden="true" />
+                        Resumo em 60 Segundos
+                      </p>
+                      <SpeakButton
+                        compact
+                        label="Ouvir resumo"
+                        text={`${work.title}. Fase ${work.phase}, ano na história ${work.timelineYear}. ${work.summary60s} Por que importa no MCU: ${work.universeImpact}`}
+                      />
+                    </div>
                     <p className="mt-2.5 text-sm leading-relaxed text-[#F4F0E8] sm:text-base">{work.summary60s}</p>
                     {work.liveOverview && (
                       <p className="mt-3 border-t border-white/10 pt-3 text-xs leading-relaxed text-[#B4AFA6]">

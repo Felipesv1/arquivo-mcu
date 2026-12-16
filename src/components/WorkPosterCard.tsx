@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Calendar, Clock, Sparkles } from "lucide-react";
 import type { McuWork } from "@/types/mcu";
@@ -41,12 +42,13 @@ export function WorkPosterCard({ work, orderBadge }: WorkPosterCardProps) {
         }}
       >
         {work.liveBackdropUrl || work.livePosterUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={work.liveBackdropUrl || work.livePosterUrl}
+          <Image
+            src={work.liveBackdropUrl || work.livePosterUrl!}
             alt={`Cena oficial de ${work.title}`}
-            className="h-full w-full object-cover opacity-85 transition duration-700 group-hover:scale-105 group-hover:opacity-100"
-            loading="lazy"
+            fill
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            quality={70}
+            className="object-cover opacity-85 transition duration-700 group-hover:scale-105 group-hover:opacity-100"
           />
         ) : (
           <div className="relative flex h-full w-full flex-col justify-between p-4">

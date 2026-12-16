@@ -39,7 +39,7 @@ export function Footer() {
           </nav>
         </div>
 
-        <div className="mt-8 flex flex-col justify-between gap-2 border-t border-white/10 pt-5 text-xs text-[#857F76] sm:flex-row sm:items-center">
+        <div className="mt-8 flex flex-col justify-between gap-2 border-t border-white/10 pt-5 text-xs text-[#B4AFA6] sm:flex-row sm:items-center">
           <p>
             Portal independente feito para fãs, sem afiliação oficial com Marvel Studios ou Disney. Vídeos oficiais
             incorporados do YouTube e metadados via TMDB.

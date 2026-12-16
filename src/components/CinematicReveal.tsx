@@ -18,10 +18,9 @@ interface CinematicRevealProps {
 }
 
 /**
- * Revelação cinematográfica guiada pela rolagem (IntersectionObserver).
- * - Preserva 100% do HTML no SSR para SEO/IAs.
- * - Aplica efeitos temáticos Marvel/X-Men apenas quando entra na tela.
- * - Respeita prefers-reduced-motion automaticamente.
+ * Revelação cinematográfica guiada pela rolagem (IntersectionObserver assíncrono).
+ * - Zero forced reflows na hidratação (sem getBoundingClientRect síncrono no mount).
+ * - Preserva 100% do HTML no SSR para SEO/IAs e mantém TBT próximo de 0ms no mobile.
  */
 export function CinematicReveal({
   children,
@@ -30,55 +29,42 @@ export function CinematicReveal({
   className = "",
 }: CinematicRevealProps) {
   const ref = useRef<HTMLDivElement | null>(null);
-  const [mounted, setMounted] = useState(false);
-  const [visible, setVisible] = useState(false);
+  const [activated, setActivated] = useState(false);
 
   useEffect(() => {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) {
-      setVisible(true);
-      return;
-    }
+    const reduced =
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      document.documentElement.dataset.a11yReducedMotion === "true";
+    if (reduced) return;
 
-    setMounted(true);
     const el = ref.current;
-    if (!el) return;
-
-    // Se já estiver dentro ou acima da viewport na carga inicial, mostra imediatamente
-    const rect = el.getBoundingClientRect();
-    if (rect.top < window.innerHeight * 0.92) {
-      setVisible(true);
-      return;
-    }
+    if (!el || typeof IntersectionObserver === "undefined") return;
 
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (entry.isIntersecting) {
-            setVisible(true);
+            setActivated(true);
             observer.unobserve(entry.target);
           }
         }
       },
-      { threshold: 0.08, rootMargin: "0px 0px -48px 0px" }
+      { threshold: 0.08, rootMargin: "0px 0px -36px 0px" }
     );
 
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
 
-  const showClaws = variant === "claw-slash" && visible && mounted;
-  const showPortalHalo = variant === "portal" && visible && mounted;
+  const showClaws = variant === "claw-slash" && activated;
+  const showPortalHalo = variant === "portal" && activated;
 
   return (
     <div
       ref={ref}
-      style={{ transitionDelay: visible ? `${delayMs}ms` : "0ms" }}
-      className={`relative ${
-        mounted ? `reveal-ready reveal-${variant} ${visible ? "reveal-visible" : ""}` : ""
-      } ${className}`}
+      style={{ transitionDelay: activated ? `${delayMs}ms` : "0ms" }}
+      className={`relative ${className}`}
     >
-      {/* Brilho sutil das 3 garras de Adamantium ao revelar seções X-Men/Wolverine */}
       {showClaws && (
         <div
           className="pointer-events-none absolute inset-0 z-20 overflow-hidden rounded-3xl"
@@ -96,7 +82,6 @@ export function CinematicReveal({
         </div>
       )}
 
-      {/* Halo místico sutil estilo Sling Ring do Doutor Estranho */}
       {showPortalHalo && (
         <div
           className="pointer-events-none absolute -inset-px z-0 rounded-3xl bg-[radial-gradient(circle_at_top_right,rgba(245,196,81,0.18),transparent_45%)]"

@@ -4,6 +4,7 @@ import "./globals.css";
 import { SITE_META } from "@/data/mcu-index";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { AccessibilityHub } from "@/components/AccessibilityHub";
 
 const bebasNeue = Bebas_Neue({
   weight: "400",
@@ -86,9 +87,23 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="pt-BR" className={`${bebasNeue.variable} ${fraunces.variable} ${interTight.variable}`}>
       <body className="min-h-screen bg-[#070709] text-[#F4F0E8] antialiased selection:bg-[#E62429] selection:text-white">
-        <Navbar />
-        <main className="relative z-10">{children}</main>
-        <Footer />
+        {/* Skip Links para navegação imediata por teclado e leitores de tela */}
+        <a
+          href="#conteudo-principal"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[110] focus:rounded-full focus:bg-[#FACC15] focus:px-5 focus:py-2.5 focus:text-xs focus:font-bold focus:uppercase focus:tracking-wider focus:text-black focus:shadow-2xl"
+        >
+          Pular para o conteúdo principal
+        </a>
+
+        <div id="a11y-filter-scope">
+          <Navbar />
+          <main id="conteudo-principal" tabIndex={-1} className="relative z-10 focus:outline-none">
+            {children}
+          </main>
+          <Footer />
+        </div>
+
+        <AccessibilityHub />
       </body>
     </html>
   );

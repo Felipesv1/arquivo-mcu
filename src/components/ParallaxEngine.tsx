@@ -3,18 +3,25 @@
 import { useEffect } from "react";
 
 /**
- * Motor global leve de parallax cinematográfico (mesma técnica do Barbearia Braga):
- * move suavemente todas as imagens `.cine-art` conforme a posição da seção na viewport.
- * Desliga automaticamente quando `prefers-reduced-motion: reduce` está ativo.
+ * Motor global leve de parallax cinematográfico:
+ * executa apenas durante a rolagem em telas desktop (>= 860px) para evitar
+ * trabalho desnecessário de Style/Layout na hidratação inicial do celular.
  */
 export function ParallaxEngine() {
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const isDisabled = () =>
+      window.innerWidth < 860 ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      document.documentElement.dataset.a11yReducedMotion === "true";
 
     let rafId = 0;
     const update = () => {
       rafId = 0;
       const arts = document.querySelectorAll<HTMLElement>(".cine-art[data-parallax]");
+      if (isDisabled()) {
+        for (const art of arts) art.style.transform = "";
+        return;
+      }
       const vh = window.innerHeight || 1;
       for (const art of arts) {
         const parent = art.parentElement;
@@ -31,14 +38,15 @@ export function ParallaxEngine() {
       if (!rafId) rafId = window.requestAnimationFrame(update);
     };
 
-    update();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll, { passive: true });
+    window.addEventListener("a11y-prefs-changed", onScroll);
 
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
+      window.removeEventListener("a11y-prefs-changed", onScroll);
     };
   }, []);
 

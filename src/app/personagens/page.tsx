@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { MCU_CHARACTERS } from "@/data/characters";
 import { SITE_META } from "@/data/mcu-index";
@@ -6,6 +7,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { CinematicReveal } from "@/components/CinematicReveal";
 import { ParallaxEngine } from "@/components/ParallaxEngine";
 import { SagaScrollRail, type ScrollChapter } from "@/components/SagaScrollRail";
+import { CharactersDirectory } from "@/components/CharactersDirectory";
 
 export const metadata: Metadata = {
   title: "Enciclopédia de Personagens do MCU — Heróis, Vilões e Mutantes",
@@ -52,10 +54,15 @@ export default function CharactersPage() {
 
       {/* HERO CINEMA 70MM DE PERSONAGENS */}
       <section id="topo-personagens" className="cine-chapter !min-h-[72vh] !pt-32">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <Image
           src="https://image.tmdb.org/t/p/w1280/by8z9Fe8y7p4jo2YlW2SZDnptyT.jpg"
           alt=""
+          width={1280}
+          height={720}
+          priority
+          sizes="(max-width: 860px) 100vw, 68vw"
+          quality={65}
+          aria-hidden="true"
           data-parallax="60"
           className="cine-art cine-art--right"
         />
@@ -86,69 +93,9 @@ export default function CharactersPage() {
         </div>
       </section>
 
-      {/* GALERIA FULL-BLEED 3:4 SEM CAIXAS PESADAS */}
+      {/* GALERIA INTERATIVA COM BUSCA E FILTROS */}
       <section id="galeria-personagens" className="relative z-10 mx-auto max-w-[1260px] px-5 pb-20 sm:px-8">
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {MCU_CHARACTERS.map((char, idx) => (
-            <CinematicReveal
-              key={char.slug}
-              variant={char.slug === "wolverine" || char.slug === "deadpool" ? "claw-slash" : "fade-up"}
-              delayMs={(idx % 4) * 70}
-            >
-              <Link
-                href={`/personagens/${char.slug}`}
-                className="group relative flex h-full flex-col overflow-hidden rounded-[22px] border border-white/10 bg-[#0E0E13]/85 backdrop-blur-md transition duration-500 hover:-translate-y-2 hover:border-[#D9B26F]/55 hover:shadow-[0_28px_70px_rgba(0,0,0,0.85)]"
-              >
-                <div className="relative aspect-[3/4] w-full overflow-hidden bg-black">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={char.posterUrl}
-                    alt={`Pôster de ${char.alias} (${char.name})`}
-                    className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
-                    loading="lazy"
-                  />
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0E0E13] via-[#0E0E13]/30 to-black/25" />
-
-                  <div className="absolute left-3 top-3 flex flex-wrap gap-1.5 text-[10px] font-semibold uppercase tracking-wider">
-                    <span
-                      className="rounded-full px-2.5 py-0.5 text-white backdrop-blur-sm"
-                      style={{ backgroundColor: `${char.accentColor}cc` }}
-                    >
-                      {char.alignment}
-                    </span>
-                    <span className="rounded-full border border-white/20 bg-black/65 px-2.5 py-0.5 text-[#F4F0E8] backdrop-blur-sm">
-                      {char.status}
-                    </span>
-                  </div>
-
-                  <div className="absolute bottom-3 left-4 right-4 flex items-end justify-between gap-2">
-                    <div>
-                      <h2 className="font-cinema text-3xl leading-none text-white drop-shadow group-hover:text-[#D9B26F]">
-                        {char.alias}
-                      </h2>
-                      <p className="mt-1 text-[11px] font-medium text-[#D2CCC2] drop-shadow">{char.actor}</p>
-                    </div>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={char.actorPhotoUrl}
-                      alt={char.actor}
-                      className="h-10 w-10 shrink-0 rounded-full object-cover object-top ring-2 ring-white/30"
-                      loading="lazy"
-                    />
-                  </div>
-                </div>
-
-                <div className="flex flex-1 flex-col justify-between p-4">
-                  <p className="line-clamp-3 text-xs leading-relaxed text-[#B4AFA6]">{char.summary60s}</p>
-                  <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-3 text-[11px]">
-                    <span className="text-[#9A948A]">{char.appearanceSlugs.length} aparições</span>
-                    <span className="font-bold uppercase tracking-wider text-[#D9B26F]">Abrir ficha →</span>
-                  </div>
-                </div>
-              </Link>
-            </CinematicReveal>
-          ))}
-        </div>
+        <CharactersDirectory characters={MCU_CHARACTERS} />
       </section>
     </>
   );

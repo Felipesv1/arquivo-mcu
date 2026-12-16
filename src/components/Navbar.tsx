@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Menu, Search, X } from "lucide-react";
+import { Accessibility, Menu, Search, X } from "lucide-react";
 import { GlobalSearchModal } from "./GlobalSearchModal";
 
 const NAV_LINKS = [
@@ -65,8 +65,9 @@ export function Navbar() {
                 <Link
                   key={item.href}
                   href={item.href}
+                  aria-current={active ? "page" : undefined}
                   className={`text-sm tracking-wide transition ${
-                    active ? "font-semibold text-[#F4F0E8]" : "text-[#F4F0E8]/70 hover:text-[#F4F0E8]"
+                    active ? "font-semibold text-[#F4F0E8]" : "text-[#F4F0E8]/75 hover:text-[#F4F0E8]"
                   }`}
                 >
                   {item.label}
@@ -75,16 +76,29 @@ export function Navbar() {
             })}
           </nav>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              data-a11y-control="true"
+              onClick={() => window.dispatchEvent(new Event("open-accessibility-hub"))}
+              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[#FACC15]/45 bg-black/45 px-3 text-xs font-semibold text-[#FACC15] backdrop-blur-md transition hover:bg-[#FACC15] hover:text-black"
+              title="Central de Acessibilidade (Alt+A)"
+            >
+              <Accessibility className="h-4 w-4" aria-hidden="true" />
+              <span className="hidden lg:inline">Acessibilidade</span>
+              <span className="sr-only">Abrir Central de Acessibilidade (atalho Alt+A)</span>
+            </button>
+
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              className="flex items-center gap-2 rounded-full border border-white/15 bg-black/35 px-4 py-2 text-xs font-medium text-[#F4F0E8] backdrop-blur-md transition hover:border-[#D9B26F]/60 hover:bg-black/60"
-              aria-label="Buscar filmes, séries e personagens"
+              className="flex items-center gap-2 rounded-full border border-white/15 bg-black/35 px-3.5 py-2 text-xs font-medium text-[#F4F0E8] backdrop-blur-md transition hover:border-[#D9B26F]/60 hover:bg-black/60"
+              title="Buscar na Saga (Ctrl+K)"
             >
-              <Search className="h-3.5 w-3.5 text-[#D9B26F]" />
-              <span className="hidden sm:inline">Buscar na Saga</span>
-              <kbd className="hidden rounded bg-white/10 px-1.5 py-0.5 text-[10px] text-slate-300 lg:inline">
+              <Search className="h-3.5 w-3.5 text-[#D9B26F]" aria-hidden="true" />
+              <span className="hidden sm:inline">Buscar</span>
+              <span className="sr-only"> filmes, séries e personagens na saga</span>
+              <kbd aria-hidden="true" className="hidden rounded bg-white/10 px-1.5 py-0.5 text-[10px] text-slate-200 lg:inline">
                 Ctrl K
               </kbd>
             </button>
@@ -93,9 +107,10 @@ export function Navbar() {
               type="button"
               onClick={() => setMobileOpen((v) => !v)}
               className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-black/40 text-[#F4F0E8] md:hidden"
-              aria-label="Abrir menu"
+              aria-label={mobileOpen ? "Fechar menu de navegação" : "Abrir menu de navegação"}
+              aria-expanded={mobileOpen}
             >
-              {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+              {mobileOpen ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
             </button>
           </div>
         </div>

@@ -67,23 +67,31 @@ export function GlobalSearchModal({ open, onClose }: GlobalSearchModalProps) {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-3 border-b border-white/10 px-4 py-3.5">
-          <Search className="h-5 w-5 text-[#E62429]" />
+          <Search className="h-5 w-5 text-[#E62429]" aria-hidden="true" />
+          <label htmlFor="global-search-input" className="sr-only">
+            Buscar filmes, séries, personagens e artefatos do MCU
+          </label>
           <input
-            type="text"
+            id="global-search-input"
+            type="search"
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Busque filmes, séries, personagens, Joias do Infinito, Doomsday..."
-            className="w-full bg-transparent text-sm text-white placeholder:text-slate-500 focus:outline-none"
+            className="w-full bg-transparent text-sm text-white placeholder:text-[#A8A298] focus:outline-none"
           />
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1 text-slate-400 hover:bg-white/10 hover:text-white"
+            className="rounded-lg p-1 text-[#C2BDB4] hover:bg-white/10 hover:text-white"
             aria-label="Fechar busca"
           >
-            <X className="h-5 w-5" />
+            <X className="h-5 w-5" aria-hidden="true" />
           </button>
+        </div>
+
+        <div className="sr-only" role="status" aria-live="polite">
+          {results.works.length + results.characters.length} resultados exibidos
         </div>
 
         <div className="max-h-[65vh] overflow-y-auto p-4">

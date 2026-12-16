@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Youtube } from "lucide-react";
 import { CountdownBanner } from "@/components/CountdownBanner";
@@ -79,10 +80,15 @@ export default async function UpcomingPage() {
 
       {/* HERO CINEMA 70MM DOS PRÓXIMOS CAPÍTULOS */}
       <section id="topo-proximos" className="cine-chapter !pt-32">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <Image
           src="https://image.tmdb.org/t/p/w1280/dWqNVcZ0NOK9MCNdI6qHTcuSzZ3.jpg"
           alt=""
+          width={1280}
+          height={720}
+          priority
+          sizes="(max-width: 860px) 100vw, 68vw"
+          quality={65}
+          aria-hidden="true"
           data-parallax="64"
           className="cine-art cine-art--right"
         />
@@ -98,7 +104,7 @@ export default async function UpcomingPage() {
                   / <span className="text-[#D9B26F]">Próximos Capítulos</span>
                 </nav>
 
-                <span className="block text-xs font-semibold uppercase tracking-[0.3em] text-[#E62429]">
+                <span className="block text-xs font-semibold uppercase tracking-[0.3em] text-[#FF5A5F]">
                   Calendário Cinematográfico · Fase 6 & Fase 7
                 </span>
                 <h1 className="mt-3 font-cinema text-5xl leading-[0.94] text-[#F4F0E8] sm:text-7xl">
@@ -122,10 +128,15 @@ export default async function UpcomingPage() {
 
       {/* CALENDÁRIO COMPLETO FASE 6 E 7 */}
       <section id="calendario-fase6" className="cine-chapter !min-h-0 !py-16">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <Image
           src="https://image.tmdb.org/t/p/w1280/s94NjfKkcSczZ1FembwmQZwsuwY.jpg"
           alt=""
+          width={1280}
+          height={720}
+          sizes="100vw"
+          quality={62}
+          loading="lazy"
+          aria-hidden="true"
           data-parallax="48"
           className="cine-art cine-art--bg"
         />
@@ -162,7 +173,7 @@ export default async function UpcomingPage() {
           <CinematicReveal variant="fade-up">
             <div className="cine-panel flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
               <div>
-                <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.28em] text-[#E62429]">
+                <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.28em] text-[#FF5A5F]">
                   <Youtube className="h-4 w-4" />
                   Canal Oficial Marvel Entertainment (@marvel)
                 </span>

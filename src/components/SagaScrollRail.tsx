@@ -38,7 +38,6 @@ export function SagaScrollRail({ chapters }: SagaScrollRailProps) {
       }
     };
 
-    updateProgress();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll, { passive: true });
 
