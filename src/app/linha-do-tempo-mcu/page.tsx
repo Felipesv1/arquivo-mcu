@@ -6,6 +6,8 @@ import { ParallaxEngine } from "@/components/ParallaxEngine";
 import { CinematicReveal } from "@/components/CinematicReveal";
 import { SagaScrollRail, type ScrollChapter } from "@/components/SagaScrollRail";
 import { JsonLd } from "@/components/JsonLd";
+import { AdSlot } from "@/components/AdSlot";
+import { AffiliateShelf } from "@/components/AffiliateShelf";
 import { getWorksByChronologicalOrder, SITE_META } from "@/data/mcu-index";
 import { getLiveMcuCatalog } from "@/lib/mcu-live";
 import { MCU_FAQ } from "@/data/faq";
@@ -124,8 +126,15 @@ export default async function TimelinePage() {
         </div>
       </section>
 
-      <section id="linha-interativa" className="relative z-10 mx-auto max-w-[1260px] px-5 pb-16 sm:px-8">
+      <section id="linha-interativa" className="relative z-10 mx-auto max-w-[1260px] space-y-8 px-5 pb-16 sm:px-8">
         <TimelineInteractive works={timelineWorks} />
+        <AdSlot slotKey="timeline" />
+        <AffiliateShelf
+          contextType="timeline"
+          contextTitle="Saga Marvel"
+          searchTopic="Marvel Studios"
+          compact
+        />
       </section>
 
       {/* TABELA RÁPIDA DE REFERÊNCIA */}

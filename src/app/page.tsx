@@ -9,6 +9,7 @@ import { ParallaxEngine } from "@/components/ParallaxEngine";
 import { SagaScrollRail, type ScrollChapter } from "@/components/SagaScrollRail";
 import { XMenCerebroSection } from "@/components/XMenCerebroSection";
 import { JsonLd } from "@/components/JsonLd";
+import { AdSlot } from "@/components/AdSlot";
 import { SAGAS } from "@/data/sagas";
 import { MCU_CHARACTERS } from "@/data/characters";
 import { MCU_FAQ } from "@/data/faq";
@@ -336,6 +337,9 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* Slot opcional de publicidade (ativo apenas após configurar AdSense + consentimento LGPD) */}
+      <AdSlot slotKey="home" className="px-5 py-4 sm:px-8" />
 
       {/* =====================================================================
           CAPÍTULO 05 — OS ROSTOS DA SAGA (Retratos Full-Bleed sem caixas pesadas)

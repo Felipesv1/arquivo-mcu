@@ -11,6 +11,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/linha-do-tempo-mcu`, lastModified: now, changeFrequency: "daily", priority: 0.95 },
     { url: `${base}/proximos-lancamentos`, lastModified: now, changeFrequency: "daily", priority: 0.95 },
     { url: `${base}/personagens`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${base}/sobre`, lastModified: now, changeFrequency: "monthly", priority: 0.5 },
+    { url: `${base}/politica-de-privacidade`, lastModified: now, changeFrequency: "monthly", priority: 0.4 },
+    { url: `${base}/termos-de-uso`, lastModified: now, changeFrequency: "monthly", priority: 0.4 },
   ];
 
   const workRoutes: MetadataRoute.Sitemap = ALL_MCU_WORKS.map((w) => ({

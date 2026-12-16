@@ -5,6 +5,7 @@ import { SITE_META } from "@/data/mcu-index";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { AccessibilityHub } from "@/components/AccessibilityHub";
+import { ConsentBanner } from "@/components/ConsentBanner";
 
 const bebasNeue = Bebas_Neue({
   weight: "400",
@@ -104,6 +105,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </div>
 
         <AccessibilityHub />
+        <ConsentBanner />
       </body>
     </html>
   );

@@ -9,6 +9,8 @@ import { ParallaxEngine } from "@/components/ParallaxEngine";
 import { CinematicReveal } from "@/components/CinematicReveal";
 import { JsonLd } from "@/components/JsonLd";
 import { SpeakButton } from "@/components/SpeakButton";
+import { AdSlot } from "@/components/AdSlot";
+import { AffiliateShelf } from "@/components/AffiliateShelf";
 
 export const revalidate = 3600;
 
@@ -260,6 +262,13 @@ export default async function WorkDetailPage({
             <CinematicReveal variant="portal">
               <PostCreditsSection scenes={work.postCredits} />
             </CinematicReveal>
+
+            <AffiliateShelf
+              contextType="work"
+              contextTitle={work.title}
+              searchTopic={work.title}
+            />
+            <AdSlot slotKey="detail" />
           </div>
 
           <aside className="space-y-6">
