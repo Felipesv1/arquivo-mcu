@@ -17,9 +17,9 @@ export const MCU_FAQ: FaqItem[] = [
       "A Saga do Infinito engloba as Fases 1, 2 e 3 (2008–2019), centradas na formação dos Vingadores e na luta contra Thanos pelas seis Joias do Infinito. A Saga do Multiverso engloba as Fases 4, 5 e 6 (2021–2027), explorando realidades alternativas, Incursões, a chegada do Quarteto Fantástico e o embate decisivo contra o Doutor Destino em Vingadores: Doomsday e Guerras Secretas.",
   },
   {
-    question: "Quais são os próximos lançamentos confirmados do MCU em 2026 e 2027?",
+    question: "Quais são os grandes lançamentos da Fase 6 (2026 e 2027)?",
     answer:
-      "O calendário da Fase 6 traz capítulos decisivos como Magnum (Wonder Man), Demolidor: Renascido (Temporadas 2 e 3), Homem-Aranha: Um Novo Dia (Brand New Day), VisionQuest, Vingadores: Doomsday (dezembro de 2026) e Vingadores: Guerras Secretas (dezembro de 2027), encerrando a Saga do Multiverso.",
+      "A Fase 6 reúne Magnum (Wonder Man, janeiro de 2026), Demolidor: Renascido (Temporada 2 em 2026 e Temporada 3 em março de 2027), Homem-Aranha: Um Novo Dia (31 de julho de 2026), VisionQuest (outubro–novembro de 2026), Vingadores: Doomsday (18 de dezembro de 2026) e Vingadores: Guerras Secretas (17 de dezembro de 2027), encerrando a Saga do Multiverso antes da estreia dos X-Men de Jake Schreier em 2028.",
   },
   {
     question: "Como este portal mantém a linha do tempo e os próximos lançamentos sempre atualizados?",

@@ -94,6 +94,7 @@ export const MCU_CHARACTERS: McuCharacter[] = [
     appearanceSlugs: [
       "capitao-america-o-soldado-invernal-2014",
       "vingadores-era-de-ultron-2015",
+      "homem-formiga-2015",
       "capitao-america-guerra-civil-2016",
       "vingadores-guerra-infinita-2018",
       "vingadores-ultimato-2019",
@@ -139,6 +140,7 @@ export const MCU_CHARACTERS: McuCharacter[] = [
       "thor-ragnarok-2017",
       "vingadores-guerra-infinita-2018",
       "vingadores-ultimato-2019",
+      "thor-amor-e-trovao-2022",
       "vingadores-doomsday-2026",
       "vingadores-guerras-secretas-2027",
     ],
@@ -178,6 +180,7 @@ export const MCU_CHARACTERS: McuCharacter[] = [
       "vingadores-guerra-infinita-2018",
       "vingadores-ultimato-2019",
       "loki-serie",
+      "homem-formiga-e-a-vespa-quantumania-2023",
       "vingadores-doomsday-2026",
       "vingadores-guerras-secretas-2027",
     ],
@@ -369,6 +372,7 @@ export const MCU_CHARACTERS: McuCharacter[] = [
       "vingadores-guerra-infinita-2018",
       "vingadores-ultimato-2019",
       "shang-chi-e-a-lenda-dos-dez-aneis-2021",
+      "homem-aranha-um-novo-dia-2026",
     ],
     summary60s:
       "Cientista brilhante exposto à radiação gama que uniu mente e força como o Hulk Inteligente — sendo o único herói capaz de sobreviver ao estalo que trouxe metade do universo de volta em Ultimato.",
@@ -508,7 +512,7 @@ export const MCU_CHARACTERS: McuCharacter[] = [
     alignment: "Herói",
     status: "Ativo",
     firstAppearanceSlug: "homem-aranha-sem-volta-para-casa-2021",
-    appearanceSlugs: ["homem-aranha-sem-volta-para-casa-2021", "demolidor-renascido-serie", "homem-aranha-um-novo-dia-2026"],
+    appearanceSlugs: ["homem-aranha-sem-volta-para-casa-2021", "demolidor-renascido-serie"],
     summary60s:
       "Advogado cego de dia, o Homem Sem Medo à noite: defensor implacável de Hell's Kitchen e principal opositor do império político do Prefeito Wilson Fisk em Demolidor: Renascido.",
     biography: [
