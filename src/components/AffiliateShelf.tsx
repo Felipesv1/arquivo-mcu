@@ -1,5 +1,6 @@
-import { BookOpen, ExternalLink, Package, ShoppingBag, Tv } from "lucide-react";
+import { BookOpen, CalendarClock, ExternalLink, Package, ShoppingBag, Tv } from "lucide-react";
 import { buildAmazonSearchUrl, MONETIZATION_CONFIG } from "@/lib/monetization";
+import type { WorkStatus } from "@/types/mcu";
 
 interface AffiliateItem {
   eyebrow: string;
@@ -7,7 +8,7 @@ interface AffiliateItem {
   description: string;
   cta: string;
   href: string;
-  icon: "stream" | "book" | "collectible" | "merch";
+  icon: "stream" | "upcoming" | "book" | "collectible" | "merch";
   accent: string;
 }
 
@@ -15,14 +16,25 @@ interface AffiliateShelfProps {
   contextTitle: string;
   contextType: "work" | "character" | "timeline";
   searchTopic: string;
+  workSlug?: string;
+  workStatus?: WorkStatus;
+  releaseDate?: string;
+  displayDate?: string;
   compact?: boolean;
 }
 
-function getItems(
-  contextType: AffiliateShelfProps["contextType"],
-  contextTitle: string,
-  searchTopic: string
-): AffiliateItem[] {
+function isFutureOrUnreleased(workStatus?: WorkStatus, releaseDate?: string): boolean {
+  if (workStatus && workStatus !== "lancado") return true;
+  if (releaseDate) {
+    const todayIso = new Date().toISOString().slice(0, 10);
+    if (releaseDate > todayIso) return true;
+  }
+  return false;
+}
+
+function getItems(props: AffiliateShelfProps): AffiliateItem[] {
+  const { contextType, contextTitle, searchTopic, workSlug, workStatus, releaseDate, displayDate } = props;
+
   if (contextType === "character") {
     return [
       {
@@ -36,7 +48,7 @@ function getItems(
       },
       {
         eyebrow: "Colecionáveis · Amazon",
-        title: `Funko Pop & Action Figures`,
+        title: "Funko Pop & Action Figures",
         description: `Bonecos licenciados, estatuetas Marvel Legends e peças de coleção de ${contextTitle}.`,
         cta: "Ver Colecionáveis",
         href: buildAmazonSearchUrl(`Funko Pop Marvel ${searchTopic}`),
@@ -45,8 +57,8 @@ function getItems(
       },
       {
         eyebrow: "Streaming Oficial",
-        title: `Maratone no Disney+`,
-        description: `Assista oficialmente aos filmes e séries com ${contextTitle} em alta definição e dublado.`,
+        title: "Maratone no Disney+",
+        description: `Assista oficialmente aos filmes e séries já lançados com ${contextTitle} disponíveis no catálogo do Disney+.`,
         cta: "Abrir Disney+",
         href: MONETIZATION_CONFIG.disneyPlusUrl,
         icon: "stream",
@@ -59,8 +71,9 @@ function getItems(
     return [
       {
         eyebrow: "Streaming Oficial",
-        title: "Assista à Saga Completa no Disney+",
-        description: "Acesse os filmes e séries originais do MCU oficialmente em 4K e IMAX Enhanced.",
+        title: "Maratone as Obras Já Lançadas no Disney+",
+        description:
+          "Acesse filmes e séries já lançados da Marvel Studios oficialmente em 4K e IMAX Enhanced enquanto aguarda as próximas estreias nos cinemas.",
         cta: "Ir para o Disney+",
         href: MONETIZATION_CONFIG.disneyPlusUrl,
         icon: "stream",
@@ -87,16 +100,45 @@ function getItems(
     ];
   }
 
+  const unreleased = isFutureOrUnreleased(workStatus, releaseDate);
+  const isSonySpiderMan = Boolean(workSlug?.startsWith("homem-aranha-"));
+
+  const firstCard: AffiliateItem = unreleased
+    ? {
+        eyebrow: `Ainda não disponível no streaming · ${displayDate || "Em breve"}`,
+        title: `Prepare-se antes de ${contextTitle}`,
+        description: `${contextTitle} ainda não estreou no Disney+ (estreia prevista nos cinemas: ${
+          displayDate || "em breve"
+        }). Enquanto aguarda, maratone as obras anteriores do MCU no catálogo oficial do Disney+.`,
+        cta: "Maratonar obras anteriores no Disney+",
+        href: MONETIZATION_CONFIG.disneyPlusUrl,
+        icon: "upcoming",
+        accent: "#FACC15",
+      }
+    : isSonySpiderMan
+      ? {
+          eyebrow: "Distribuição Sony Pictures / Marvel",
+          title: `Catálogo Marvel & Edições de ${contextTitle}`,
+          description:
+            "Os filmes do Homem-Aranha têm distribuição da Sony Pictures e a disponibilidade em streaming varia conforme o catálogo vigente no Brasil. Confira o acervo oficial do MCU no Disney+.",
+          cta: "Explorar Catálogo MCU no Disney+",
+          href: MONETIZATION_CONFIG.disneyPlusUrl,
+          icon: "stream",
+          accent: "#38BDF8",
+        }
+      : {
+          eyebrow: "Onde Assistir Oficialmente",
+          title: `Ver ${contextTitle} no Disney+`,
+          description:
+            "Disponível no catálogo oficial da Marvel Studios no Disney+ com áudio original, dublagem em português e legendas.",
+          cta: "Abrir no Disney+",
+          href: MONETIZATION_CONFIG.disneyPlusUrl,
+          icon: "stream",
+          accent: "#38BDF8",
+        };
+
   return [
-    {
-      eyebrow: "Onde Assistir Oficialmente",
-      title: `Ver ${contextTitle} no Disney+`,
-      description: "Catálogo oficial da Marvel Studios com áudio original, dublagem em português e legendas.",
-      cta: "Abrir no Disney+",
-      href: MONETIZATION_CONFIG.disneyPlusUrl,
-      icon: "stream",
-      accent: "#38BDF8",
-    },
+    firstCard,
     {
       eyebrow: "Quadrinhos que Inspiraram · Amazon",
       title: `HQs & Livros de ${contextTitle}`,
@@ -108,7 +150,7 @@ function getItems(
     },
     {
       eyebrow: "Colecionáveis Oficiais · Amazon",
-      title: `Funko Pop, LEGO e Pôsteres`,
+      title: "Funko Pop, LEGO e Pôsteres",
       description: `Produtos licenciados de ${contextTitle} para colecionadores e fãs da saga.`,
       cta: "Ver na Amazon",
       href: buildAmazonSearchUrl(`Marvel ${searchTopic} Funko Pop LEGO`),
@@ -120,6 +162,7 @@ function getItems(
 
 function ShelfIcon({ kind }: { kind: AffiliateItem["icon"] }) {
   if (kind === "stream") return <Tv className="h-4 w-4" aria-hidden="true" />;
+  if (kind === "upcoming") return <CalendarClock className="h-4 w-4" aria-hidden="true" />;
   if (kind === "book") return <BookOpen className="h-4 w-4" aria-hidden="true" />;
   if (kind === "collectible") return <Package className="h-4 w-4" aria-hidden="true" />;
   return <ShoppingBag className="h-4 w-4" aria-hidden="true" />;
@@ -127,16 +170,13 @@ function ShelfIcon({ kind }: { kind: AffiliateItem["icon"] }) {
 
 /**
  * Vitrine editorial de afiliados contextuais (Amazon Associados + Disney+).
+ * - Valida automaticamente status/data de lançamento para nunca indicar obras futuras como já disponíveis no Disney+.
  * - 100% transparente (rel="sponsored noopener noreferrer" + aviso de afiliado).
  * - Sem imagens pesadas externas (zero impacto em LCP/CLS).
  */
-export function AffiliateShelf({
-  contextTitle,
-  contextType,
-  searchTopic,
-  compact = false,
-}: AffiliateShelfProps) {
-  const items = getItems(contextType, contextTitle, searchTopic);
+export function AffiliateShelf(props: AffiliateShelfProps) {
+  const { contextTitle, contextType, compact = false } = props;
+  const items = getItems(props);
 
   return (
     <section

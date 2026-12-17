@@ -267,6 +267,10 @@ export default async function WorkDetailPage({
               contextType="work"
               contextTitle={work.title}
               searchTopic={work.title}
+              workSlug={work.slug}
+              workStatus={work.status}
+              releaseDate={work.releaseDate}
+              displayDate={work.displayDate}
             />
             <AdSlot slotKey="detail" />
           </div>
