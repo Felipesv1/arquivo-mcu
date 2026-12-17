@@ -12,6 +12,10 @@ const FORMAT_BADGE: Record<McuWork["format"], string> = {
 
 const STATUS_BADGE: Record<McuWork["status"], { label: string; cls: string }> = {
   lancado: { label: "Lançado", cls: "bg-black/60 text-[#F4F0E8]/85 border-white/15" },
+  "em-cartaz": {
+    label: "Em Cartaz nos Cinemas",
+    cls: "bg-[#E62429]/90 text-white border-red-400/50 shadow-[0_0_16px_rgba(230,36,41,0.55)]",
+  },
   "estreia-iminente": {
     label: "Estreia Iminente",
     cls: "bg-[#E62429]/90 text-white border-red-400/50 shadow-[0_0_16px_rgba(230,36,41,0.55)]",

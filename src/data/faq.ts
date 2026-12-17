@@ -19,7 +19,7 @@ export const MCU_FAQ: FaqItem[] = [
   {
     question: "Quais são os grandes lançamentos da Fase 6 (2026 e 2027)?",
     answer:
-      "A Fase 6 reúne Magnum (Wonder Man, janeiro de 2026), Demolidor: Renascido (Temporada 2 em 2026 e Temporada 3 em março de 2027), Homem-Aranha: Um Novo Dia (31 de julho de 2026), VisionQuest (outubro–novembro de 2026), Vingadores: Doomsday (18 de dezembro de 2026) e Vingadores: Guerras Secretas (17 de dezembro de 2027), encerrando a Saga do Multiverso antes da estreia dos X-Men de Jake Schreier em 2028.",
+      "A Fase 6 reúne Magnum (Wonder Man, janeiro de 2026), Demolidor: Renascido (Temporada 2 em 2026 e Temporada 3 em março de 2027), Homem-Aranha: Um Novo Dia (31 de julho de 2026), VisionQuest (outubro–novembro de 2026), Vingadores: Doutor Destino / Doomsday (em cartaz nos cinemas do Brasil desde 16 de dezembro de 2026; 18/12 nos EUA) e Vingadores: Guerras Secretas (17 de dezembro de 2027), encerrando a Saga do Multiverso antes da estreia dos X-Men de Jake Schreier em 2028.",
   },
   {
     question: "Como este portal mantém a linha do tempo e os próximos lançamentos sempre atualizados?",

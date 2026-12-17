@@ -904,7 +904,7 @@ export const MULTIVERSE_SAGA_WORKS: McuWork[] = [
   },
   {
     slug: "vingadores-doomsday-2026",
-    title: "Vingadores: Doomsday",
+    title: "Vingadores: Doutor Destino (Doomsday)",
     originalTitle: "Avengers: Doomsday",
     tmdbId: 1003596,
     tmdbType: "movie",
@@ -914,10 +914,10 @@ export const MULTIVERSE_SAGA_WORKS: McuWork[] = [
     releaseOrder: 45,
     chronologicalOrder: 45,
     timelineYear: "2028 (Colisão Multiversal)",
-    releaseDate: "2026-12-18",
-    displayDate: "18 de dezembro de 2026",
+    releaseDate: "2026-12-16",
+    displayDate: "16 de dezembro de 2026 (Brasil) • 18 de dezembro de 2026 (EUA)",
     runtime: "2h 30min",
-    status: "estreia-iminente",
+    status: "em-cartaz",
     directorOrCreator: "Anthony e Joe Russo",
     summary60s:
       "O evento monumental que reúne os irmãos Russo e Robert Downey Jr. — agora no papel do implacável Victor von Doom (Doutor Destino). Vingadores, Novos Vingadores, Quarteto Fantástico e mutantes enfrentam o colapso acelerado das Incursões.",

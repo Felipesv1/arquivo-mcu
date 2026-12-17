@@ -4,6 +4,7 @@ export type WorkFormat = "filme" | "serie" | "especial" | "animacao";
 
 export type WorkStatus =
   | "lancado"
+  | "em-cartaz"
   | "estreia-iminente"
   | "em-pos-producao"
   | "em-filmagem"

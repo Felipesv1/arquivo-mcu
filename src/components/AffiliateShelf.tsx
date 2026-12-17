@@ -100,42 +100,53 @@ function getItems(props: AffiliateShelfProps): AffiliateItem[] {
     ];
   }
 
-  const unreleased = isFutureOrUnreleased(workStatus, releaseDate);
+  const isInTheatersOnly = workStatus === "em-cartaz";
+  const unreleased = !isInTheatersOnly && isFutureOrUnreleased(workStatus, releaseDate);
   const isSonySpiderMan = Boolean(workSlug?.startsWith("homem-aranha-"));
 
-  const firstCard: AffiliateItem = unreleased
+  const firstCard: AffiliateItem = isInTheatersOnly
     ? {
-        eyebrow: `Ainda não disponível no streaming · ${displayDate || "Em breve"}`,
-        title: `Prepare-se antes de ${contextTitle}`,
-        description: `${contextTitle} ainda não estreou no Disney+ (estreia prevista nos cinemas: ${
-          displayDate || "em breve"
-        }). Enquanto aguarda, maratone as obras anteriores do MCU no catálogo oficial do Disney+.`,
+        eyebrow: `Exclusivo nos Cinemas · ${displayDate || "Em cartaz"}`,
+        title: `${contextTitle} está nos cinemas (fora do Disney+)`,
+        description: `${contextTitle} está em cartaz nos cinemas brasileiros e ainda não chegou ao catálogo do Disney+. Enquanto aguarda a chegada ao streaming, maratone as obras anteriores do MCU no Disney+.`,
         cta: "Maratonar obras anteriores no Disney+",
         href: MONETIZATION_CONFIG.disneyPlusUrl,
         icon: "upcoming",
-        accent: "#FACC15",
+        accent: "#FF5A5F",
       }
-    : isSonySpiderMan
+    : unreleased
       ? {
-          eyebrow: "Distribuição Sony Pictures / Marvel",
-          title: `Catálogo Marvel & Edições de ${contextTitle}`,
-          description:
-            "Os filmes do Homem-Aranha têm distribuição da Sony Pictures e a disponibilidade em streaming varia conforme o catálogo vigente no Brasil. Confira o acervo oficial do MCU no Disney+.",
-          cta: "Explorar Catálogo MCU no Disney+",
+          eyebrow: `Ainda não disponível no streaming · ${displayDate || "Em breve"}`,
+          title: `Prepare-se antes de ${contextTitle}`,
+          description: `${contextTitle} ainda não estreou no Disney+ (estreia prevista nos cinemas: ${
+            displayDate || "em breve"
+          }). Enquanto aguarda, maratone as obras anteriores do MCU no catálogo oficial do Disney+.`,
+          cta: "Maratonar obras anteriores no Disney+",
           href: MONETIZATION_CONFIG.disneyPlusUrl,
-          icon: "stream",
-          accent: "#38BDF8",
+          icon: "upcoming",
+          accent: "#FACC15",
         }
-      : {
-          eyebrow: "Onde Assistir Oficialmente",
-          title: `Ver ${contextTitle} no Disney+`,
-          description:
-            "Disponível no catálogo oficial da Marvel Studios no Disney+ com áudio original, dublagem em português e legendas.",
-          cta: "Abrir no Disney+",
-          href: MONETIZATION_CONFIG.disneyPlusUrl,
-          icon: "stream",
-          accent: "#38BDF8",
-        };
+      : isSonySpiderMan
+        ? {
+            eyebrow: "Distribuição Sony Pictures / Marvel",
+            title: `Catálogo Marvel & Edições de ${contextTitle}`,
+            description:
+              "Os filmes do Homem-Aranha têm distribuição da Sony Pictures e a disponibilidade em streaming varia conforme o catálogo vigente no Brasil. Confira o acervo oficial do MCU no Disney+.",
+            cta: "Explorar Catálogo MCU no Disney+",
+            href: MONETIZATION_CONFIG.disneyPlusUrl,
+            icon: "stream",
+            accent: "#38BDF8",
+          }
+        : {
+            eyebrow: "Onde Assistir Oficialmente",
+            title: `Ver ${contextTitle} no Disney+`,
+            description:
+              "Disponível no catálogo oficial da Marvel Studios no Disney+ com áudio original, dublagem em português e legendas.",
+            cta: "Abrir no Disney+",
+            href: MONETIZATION_CONFIG.disneyPlusUrl,
+            icon: "stream",
+            accent: "#38BDF8",
+          };
 
   return [
     firstCard,
