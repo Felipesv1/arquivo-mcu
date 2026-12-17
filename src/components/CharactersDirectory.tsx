@@ -11,16 +11,82 @@ interface CharactersDirectoryProps {
   characters: McuCharacter[];
 }
 
-const ALIGNMENTS = ["Todos", "Herói", "Anti-Herói", "Vilão"] as const;
+const ALIGNMENTS = ["Todos", "Herói", "Anti-Herói", "Vilão", "Entidade Cósmica"] as const;
+
+const TEAM_GROUPS = [
+  { id: "todos", label: "Todos os núcleos" },
+  { id: "vingadores", label: "Vingadores" },
+  { id: "guardioes", label: "Guardiões" },
+  { id: "quarteto", label: "Quarteto Fantástico" },
+  { id: "xmen", label: "X-Men / Mutantes" },
+  { id: "thunderbolts", label: "Novos Vingadores" },
+  { id: "wakanda", label: "Wakanda & Talokan" },
+  { id: "asgard", label: "Asgard" },
+  { id: "urbano", label: "Urbano (NY)" },
+] as const;
+
+type TeamGroupId = (typeof TEAM_GROUPS)[number]["id"];
+
+function matchesTeamGroup(char: McuCharacter, group: TeamGroupId): boolean {
+  if (group === "todos") return true;
+  const hay = `${char.affiliation.join(" ")} ${char.slug}`.toLowerCase();
+  if (group === "vingadores") {
+    return hay.includes("vingadores") && !hay.includes("novos vingadores");
+  }
+  if (group === "guardioes") {
+    return hay.includes("guardiões") || hay.includes("luganenhum") || hay.includes("saqueadores");
+  }
+  if (group === "quarteto") {
+    return hay.includes("quarteto") || hay.includes("fundação futuro") || hay.includes("galactus") || char.slug === "doutor-destino";
+  }
+  if (group === "xmen") {
+    return (
+      hay.includes("x-men") ||
+      hay.includes("mutante") ||
+      hay.includes("terra-10005") ||
+      hay.includes("vazio") ||
+      char.slug === "ms-marvel" ||
+      char.slug === "namor"
+    );
+  }
+  if (group === "thunderbolts") {
+    return hay.includes("thunderbolts") || hay.includes("novos vingadores");
+  }
+  if (group === "wakanda") {
+    return hay.includes("wakanda") || hay.includes("talokan");
+  }
+  if (group === "asgard") {
+    return hay.includes("asgard") || hay.includes("valhalla") || char.slug === "gorr";
+  }
+  if (group === "urbano") {
+    return (
+      hay.includes("hell's kitchen") ||
+      hay.includes("nova york") ||
+      hay.includes("defensores") ||
+      hay.includes("homem-aranha") ||
+      char.slug === "homem-aranha" ||
+      char.slug === "abutre" ||
+      char.slug === "mysterio" ||
+      char.slug === "duende-verde" ||
+      char.slug === "doutor-octopus"
+    );
+  }
+  return true;
+}
+
+const INITIAL_VISIBLE = 36;
 
 export function CharactersDirectory({ characters }: CharactersDirectoryProps) {
   const [query, setQuery] = useState("");
   const [alignment, setAlignment] = useState<(typeof ALIGNMENTS)[number]>("Todos");
+  const [teamGroup, setTeamGroup] = useState<TeamGroupId>("todos");
+  const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return characters.filter((char) => {
       if (alignment !== "Todos" && char.alignment !== alignment) return false;
+      if (!matchesTeamGroup(char, teamGroup)) return false;
       if (!q) return true;
       return (
         char.alias.toLowerCase().includes(q) ||
@@ -30,7 +96,11 @@ export function CharactersDirectory({ characters }: CharactersDirectoryProps) {
         char.affiliation.some((a) => a.toLowerCase().includes(q))
       );
     });
-  }, [characters, query, alignment]);
+  }, [characters, query, alignment, teamGroup]);
+
+  const isFiltered = Boolean(query.trim()) || alignment !== "Todos" || teamGroup !== "todos";
+  const displayed = isFiltered ? filtered : filtered.slice(0, visibleCount);
+  const hasMore = !isFiltered && visibleCount < filtered.length;
 
   return (
     <div className="space-y-8">
@@ -87,22 +157,62 @@ export function CharactersDirectory({ characters }: CharactersDirectoryProps) {
           </div>
         </div>
 
-        <p className="mt-4 flex items-center gap-2 text-xs text-[#B4AFA6]" role="status" aria-live="polite">
-          <Users className="h-3.5 w-3.5 text-[#D9B26F]" aria-hidden="true" />
-          Exibindo <strong className="text-[#F4F0E8]">{filtered.length}</strong> de {characters.length} personagens
-        </p>
+        {/* Filtros rápidos por equipe / núcleo */}
+        <div
+          className="mt-4 flex flex-wrap items-center gap-2 border-t border-white/10 pt-4"
+          role="group"
+          aria-label="Filtrar personagens por equipe ou núcleo"
+        >
+          {TEAM_GROUPS.map((group) => {
+            const active = teamGroup === group.id;
+            return (
+              <button
+                key={group.id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setTeamGroup(group.id)}
+                className={`rounded-full border px-3.5 py-1.5 text-[11px] font-semibold tracking-wide transition ${
+                  active
+                    ? "border-[#E62429] bg-[#E62429] text-white shadow-[0_0_16px_rgba(230,36,41,0.35)]"
+                    : "border-white/12 bg-black/35 text-[#D2CCC2] hover:border-white/30 hover:text-white"
+                }`}
+              >
+                {group.label}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-[#B4AFA6]">
+          <p className="flex items-center gap-2" role="status" aria-live="polite">
+            <Users className="h-3.5 w-3.5 text-[#D9B26F]" aria-hidden="true" />
+            Exibindo <strong className="text-[#F4F0E8]">{displayed.length}</strong> de{" "}
+            <strong className="text-[#F4F0E8]">{filtered.length}</strong> personagens
+            {filtered.length !== characters.length ? ` (total no arquivo: ${characters.length})` : ""}
+          </p>
+          {hasMore && (
+            <button
+              type="button"
+              onClick={() => setVisibleCount(filtered.length)}
+              className="font-semibold text-[#D9B26F] underline-offset-4 hover:underline"
+            >
+              Ver todos os {filtered.length} de uma vez
+            </button>
+          )}
+        </div>
       </div>
 
       {filtered.length === 0 ? (
         <div className="cine-panel text-center">
           <p className="text-base font-medium text-[#F4F0E8]">
-            Nenhum personagem encontrado para &ldquo;{query}&rdquo;.
+            Nenhum personagem encontrado para os filtros selecionados{query ? ` ("${query}")` : ""}.
           </p>
           <button
             type="button"
             onClick={() => {
               setQuery("");
               setAlignment("Todos");
+              setTeamGroup("todos");
             }}
             className="mt-4 inline-flex items-center rounded-full bg-[#E62429] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-red-500"
           >
@@ -110,8 +220,9 @@ export function CharactersDirectory({ characters }: CharactersDirectoryProps) {
           </button>
         </div>
       ) : (
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {filtered.map((char, idx) => {
+        <>
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {displayed.map((char, idx) => {
             const showRealName = char.name.toLowerCase() !== char.alias.toLowerCase();
             return (
               <CinematicReveal
@@ -179,7 +290,27 @@ export function CharactersDirectory({ characters }: CharactersDirectoryProps) {
               </CinematicReveal>
             );
           })}
-        </div>
+          </div>
+
+          {hasMore && (
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-4">
+              <button
+                type="button"
+                onClick={() => setVisibleCount((prev) => Math.min(prev + 36, filtered.length))}
+                className="inline-flex items-center rounded-full bg-[#E62429] px-6 py-3 text-xs font-bold uppercase tracking-wider text-white shadow-[0_0_24px_rgba(230,36,41,0.4)] transition hover:-translate-y-0.5 hover:bg-red-500"
+              >
+                Carregar mais personagens ({filtered.length - displayed.length} restantes)
+              </button>
+              <button
+                type="button"
+                onClick={() => setVisibleCount(filtered.length)}
+                className="inline-flex items-center rounded-full border border-white/20 bg-black/40 px-6 py-3 text-xs font-bold uppercase tracking-wider text-[#F4F0E8] transition hover:border-[#D9B26F] hover:text-[#D9B26F]"
+              >
+                Mostrar todos os {filtered.length}
+              </button>
+            </div>
+          )}
+        </>
       )}
     </div>
   );

@@ -24,3 +24,6 @@ pnpm-debug.log*
 next-env.d.ts
 .DS_Store
 Thumbs.db
+
+# Materiais locais de divulgação/vídeo
+/divulgacao/

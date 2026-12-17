@@ -10,9 +10,9 @@ import { SagaScrollRail, type ScrollChapter } from "@/components/SagaScrollRail"
 import { CharactersDirectory } from "@/components/CharactersDirectory";
 
 export const metadata: Metadata = {
-  title: "Enciclopédia de Personagens do MCU — Heróis, Vilões e Mutantes",
+  title: "Enciclopédia de Personagens do MCU — 106 Heróis, Vilões e Mutantes",
   description:
-    "Fichas completas com imagens oficiais dos grandes personagens do Universo Marvel: Homem de Ferro, Capitão América (Steve Rogers e Sam Wilson), Thor, Loki, Wolverine, Deadpool, Quarteto Fantástico e Doutor Destino.",
+    "Fichas completas com imagens oficiais dos 106 principais personagens do Universo Marvel: Vingadores, Guardiões da Galáxia, Quarteto Fantástico individual, Wakanda, Asgard, Novos Vingadores, X-Men e grandes vilões de todas as Fases.",
   alternates: { canonical: "/personagens" },
 };
 
@@ -84,9 +84,10 @@ export default function CharactersPage() {
                 OS ROSTOS DA SAGA MARVEL
               </h1>
               <p className="mt-4 text-sm leading-relaxed text-[#B4AFA6] sm:text-base">
-                Clique em qualquer personagem para abrir seu dossiê completo com história, poderes, artefatos e todas as
-                aparições em ordem cronológica — incluindo tanto <strong className="text-[#F4F0E8]">Steve Rogers</strong>{" "}
-                quanto <strong className="text-[#F4F0E8]">Sam Wilson</strong> sob o escudo do Capitão América.
+                Explore os <strong className="text-[#F4F0E8]">{MCU_CHARACTERS.length} dossiês completos</strong> de
+                heróis, anti-heróis, vilões e entidades cósmicas do MCU — dos Vingadores originais aos Guardiões da
+                Galáxia, Quarteto Fantástico, Wakanda, Asgard, Novos Vingadores, núcleo urbano de Nova York, X-Men e os
+                maiores antagonistas da Fase 1 à Fase 7.
               </p>
             </div>
           </CinematicReveal>

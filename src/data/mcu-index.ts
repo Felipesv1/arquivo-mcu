@@ -67,9 +67,25 @@ export function getNextMajorPremiere(works: McuWork[] = ALL_MCU_WORKS): McuWork 
 }
 
 export function getRelatedCharacters(work: McuWork): McuCharacter[] {
-  return work.characterSlugs
-    .map((slug) => getCharacterBySlug(slug))
-    .filter((c): c is McuCharacter => Boolean(c));
+  const seen = new Set<string>();
+  const result: McuCharacter[] = [];
+
+  for (const slug of work.characterSlugs) {
+    const found = getCharacterBySlug(slug);
+    if (found && !seen.has(found.slug)) {
+      seen.add(found.slug);
+      result.push(found);
+    }
+  }
+
+  for (const character of MCU_CHARACTERS) {
+    if (!seen.has(character.slug) && character.appearanceSlugs.includes(work.slug)) {
+      seen.add(character.slug);
+      result.push(character);
+    }
+  }
+
+  return result;
 }
 
 export function getCharacterWorks(character: McuCharacter, works: McuWork[] = ALL_MCU_WORKS): McuWork[] {
